@@ -90,7 +90,7 @@ export default async function PrivacyPage({ params }: { params: Promise<Params> 
               <p>{section.body}</p>
             </section>
           ))}
-          <section><h2>{studentNav[locale].contact} / {studentNav[locale].donate}</h2><p>{supportCopy[locale].privacy}</p></section>
+          <section><h2>{studentNav[locale].contact}</h2><p>{supportCopy[locale].contact}</p></section>
           {(locale === "en" || locale === "id") && <section><h2>{studentNav[locale].study}</h2><p>{studyUi(locale).storage}</p></section>}
         </article>
       </main>

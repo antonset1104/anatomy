@@ -14,7 +14,6 @@ export const routes = {
   glossary: (locale: string) => `/${locale}/glossary`,
   lessons: (locale: string) => `/${locale}/lessons`,
   study: (locale: string) => `/${locale}/study`,
-  donate: (locale: string) => `/${locale}/donate`,
   contact: (locale: string) => `/${locale}/contact`,
   about: (locale: string) => `/${locale}/about`,
   privacy: (locale: string) => `/${locale}/privacy`,

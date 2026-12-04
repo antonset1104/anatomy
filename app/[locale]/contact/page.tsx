@@ -22,6 +22,5 @@ export default async function ContactPage({ params }: Props) {
   return <><SiteHeader locale={config} t={ui} /><main className="content-page study-page">
     <header className="page-head"><h1>{studentNav[locale].contact}</h1><p>{t.contact}</p></header>
     <section className="support-card"><h2>Anatomy Atelier · Vijeron</h2><a className="studio-cta" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><CopyValue value={CONTACT_EMAIL} label={t.copy} copied={t.copied} failed={t.failed} /></section>
-    <p className="study-disclosure">{t.privacy}</p>
   </main><SiteFooter locale={config} t={ui} organLinks={[]} languagePath="/contact" /></>;
 }

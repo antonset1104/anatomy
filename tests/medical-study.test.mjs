@@ -42,11 +42,8 @@ test("exported study pages advertise only available translations and support pag
     }
   }
   for (const locale of localeCodes) {
-    for (const route of ["contact", "donate"]) {
-      const html = await readFile(new URL(`${locale}/${route}.html`, root), "utf8");
-      assert.doesNotMatch(html, /adsbygoogle\.js|vijeron-ads\.js/);
-      assert.match(html, route === "contact" ? /mailto:anton@vijeron\.com/ : /setiawan\.anton@gmail\.com/);
-      if (route === "donate") assert.match(html, /noindex/);
-    }
+    const html = await readFile(new URL(`${locale}/contact.html`, root), "utf8");
+    assert.doesNotMatch(html, /adsbygoogle\.js|vijeron-ads\.js/);
+    assert.match(html, /mailto:anton@vijeron\.com/);
   }
 });
