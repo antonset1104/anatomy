@@ -19,7 +19,6 @@ export function SiteHeader({ locale, t }: { locale: LocaleConfig; t: UiDictionar
     { href: routes.glossary(locale.code), label: t.pages.glossaryTitle },
     { href: routes.lessons(locale.code), label: t.pages.lessonsTitle },
     { href: routes.about(locale.code), label: t.pages.aboutTitle },
-    { href: routes.donate(locale.code), label: studentNav[locale.code].donate },
     { href: routes.contact(locale.code), label: studentNav[locale.code].contact },
   ];
 
@@ -94,7 +93,6 @@ export function SiteFooter({
             <li><Link href={routes.glossary(locale.code)}>{t.pages.glossaryTitle}</Link></li>
             <li><Link href={routes.lessons(locale.code)}>{t.pages.lessonsTitle}</Link></li>
             <li><Link href={routes.study(locale.code)}>{studentNav[locale.code].study}</Link></li>
-            <li><Link href={routes.donate(locale.code)}>{studentNav[locale.code].donate}</Link></li>
             <li><Link href={routes.contact(locale.code)}>{studentNav[locale.code].contact}</Link></li>
             <li><Link href={routes.about(locale.code)}>{t.pages.aboutTitle}</Link></li>
             <li><Link href={routes.privacy(locale.code)}>{t.pages.privacyTitle}</Link></li>

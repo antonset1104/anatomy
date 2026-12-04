@@ -70,7 +70,6 @@ export default async function Home({ params }: { params: Promise<Params> }) {
 
       <nav className="student-entry-nav" aria-label={studentNav[locale].study}>
         <Link href={routes.study(locale)}>{studentNav[locale].study} →</Link>
-        <Link href={routes.donate(locale)}>{studentNav[locale].donate}</Link>
         <Link href={routes.contact(locale)}>{studentNav[locale].contact}</Link>
       </nav>
       <AnatomyApp locale={config} dictionary={dictionary} />
@@ -85,7 +84,6 @@ export default async function Home({ params }: { params: Promise<Params> }) {
         <div className="studio-index-inner">
           <nav className="study-controls" aria-label={studentNav[locale].study}>
             <Link href={routes.study(locale)}>{studentNav[locale].study} →</Link>
-            <Link href={routes.donate(locale)}>{studentNav[locale].donate}</Link>
             <Link href={routes.contact(locale)}>{studentNav[locale].contact}</Link>
           </nav>
           <h2 id="studio-index-heading">{t.pages.organsTitle}</h2>
