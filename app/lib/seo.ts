@@ -44,9 +44,10 @@ export function absolute(path: string) {
 const fullyTranslatedLocales = new Set(["en", "id"]);
 
 export function indexableLocalesFor(path: string): string[] {
-  return path === "" || path.startsWith("/organ/")
-    ? locales.map((entry) => entry.code)
-    : locales.filter((entry) => fullyTranslatedLocales.has(entry.code)).map((entry) => entry.code);
+  const available = path.startsWith("/organ/")
+    ? new Set(locales.map((entry) => entry.code))
+    : fullyTranslatedLocales;
+  return locales.filter((entry) => available.has(entry.code)).map((entry) => entry.code);
 }
 
 /** Advertise only translations whose page copy is complete enough to index. */
@@ -55,7 +56,10 @@ export function alternatesFor(locale: string, path: string): Metadata["alternate
   return {
     canonical: `/${locale}${suffix}`,
     languages: {
-      ...Object.fromEntries(indexableLocalesFor(suffix).map((code) => [code, `/${code}${suffix}`])),
+      ...Object.fromEntries(indexableLocalesFor(suffix).map((code) => {
+        const target = locales.find((entry) => entry.code === code)!;
+        return [target.hreflang, `/${code}${suffix}`];
+      })),
       "x-default": `/en${suffix}`,
     },
   };
@@ -131,7 +135,7 @@ export function websiteGraph(locale: LocaleConfig, description: string): JsonLd 
         url: absolute(`/${locale.code}`),
         name: siteName,
         description,
-        inLanguage: locale.code,
+        inLanguage: locale.htmlLang,
         publisher: { "@id": absolute("/#publisher") },
       },
       {
@@ -186,7 +190,7 @@ export function anatomyPageGraph(input: {
     url: absolute(input.path),
     name: input.name,
     description: input.description,
-    inLanguage: input.locale.code,
+    inLanguage: input.locale.htmlLang,
     lastReviewed: input.reviewed,
     audience: { "@type": "MedicalAudience", audienceType: "Students and general public" },
     isPartOf: { "@id": absolute("/#website") },
@@ -225,7 +229,7 @@ export function systemPageGraph(input: {
     url: absolute(input.path),
     name: input.name,
     description: input.description,
-    inLanguage: input.locale.code,
+    inLanguage: input.locale.htmlLang,
     isPartOf: { "@id": absolute("/#website") },
     about: {
       "@type": "AnatomicalSystem",
@@ -255,7 +259,7 @@ export function collectionGraph(input: {
     url: absolute(input.path),
     name: input.name,
     description: input.description,
-    inLanguage: input.locale.code,
+    inLanguage: input.locale.htmlLang,
     isPartOf: { "@id": absolute("/#website") },
     mainEntity: {
       "@type": "ItemList",
@@ -283,7 +287,7 @@ export function learningResourceGraph(input: {
     url: absolute(input.path),
     name: input.name,
     description: input.description,
-    inLanguage: input.locale.code,
+    inLanguage: input.locale.htmlLang,
     isPartOf: { "@id": absolute("/#website") },
     mainEntity: input.lessons.map((lesson) => ({
       "@type": "LearningResource",
@@ -292,7 +296,7 @@ export function learningResourceGraph(input: {
       learningResourceType: "Guided tour",
       educationalLevel: "Beginner to intermediate",
       teaches: `${lesson.steps} anatomical structures`,
-      inLanguage: input.locale.code,
+      inLanguage: input.locale.htmlLang,
       isAccessibleForFree: true,
     })),
   };

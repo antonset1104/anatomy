@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { localeCodes } from "../app/i18n/config.ts";
+import { localeCodes, locales } from "../app/i18n/config.ts";
 
 async function render(path) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -65,7 +65,7 @@ test("server-renders a translated locale in its own script and direction", async
   assert.equal(response.status, 200);
 
   const html = await response.text();
-  assert.match(html, /<html[^>]*lang="id"/);
+  assert.match(html, /<html[^>]*lang="id-ID"/);
   assert.match(html, /Jantung/);
   assert.match(html, /Belajar anatomi seperti seorang seniman/);
   // Structures added after the Indonesian translation landed still resolve,
@@ -85,7 +85,7 @@ test("every configured locale renders", async () => {
     const response = await render(`/${locale}`);
     assert.equal(response.status, 200, `/${locale} returned ${response.status}`);
     const html = await response.text();
-    assert.match(html, new RegExp(`<html[^>]*lang="${locale}"`), `/${locale} rendered the wrong lang`);
+    assert.match(html, new RegExp(`<html[^>]*lang="${locales.find((entry) => entry.code === locale).htmlLang}"`), `/${locale} rendered the wrong lang`);
   }
 });
 

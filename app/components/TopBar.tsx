@@ -18,7 +18,7 @@ import {
   Trophy,
 } from "lucide-react";
 import type { LocaleConfig } from "../i18n/config";
-import { locales } from "../i18n/config";
+import { locales, localizedPathname } from "../i18n/config";
 import type { UiDictionary } from "../i18n/types";
 import type { Prefs } from "../lib/store";
 
@@ -44,15 +44,20 @@ function LanguageSwitcher({ locale, t }: { locale: LocaleConfig; t: UiDictionary
         value={locale.code}
         onChange={(event) => {
           const url = new URL(window.location.href);
-          url.pathname = `/${event.target.value}`;
+          url.pathname = localizedPathname(url.pathname, event.target.value);
           window.location.assign(url);
         }}
       >
-        {locales.map((entry) => (
-          <option key={entry.code} value={entry.code} lang={entry.code}>
-            {entry.nativeName}
-          </option>
-        ))}
+        <optgroup label="Bahasa resmi PBB">
+          {locales.filter((entry) => entry.isUNOfficialLanguage).map((entry) => (
+            <option key={entry.code} value={entry.code} lang={entry.htmlLang}>{entry.nativeName}</option>
+          ))}
+        </optgroup>
+        <optgroup label="Bahasa lainnya">
+          {locales.filter((entry) => !entry.isUNOfficialLanguage).map((entry) => (
+            <option key={entry.code} value={entry.code} lang={entry.htmlLang}>{entry.nativeName}</option>
+          ))}
+        </optgroup>
       </select>
     </div>
   );

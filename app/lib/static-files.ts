@@ -85,7 +85,7 @@ export function sitemapXml(): string | null {
       const alternates = locales.filter(other => allowedLanguages.includes(other.code))
         .map(
           (other) =>
-            `    <xhtml:link rel="alternate" hreflang="${other.code}" href="${escapeXml(absolute(entry.path(other.code)))}"/>`,
+            `    <xhtml:link rel="alternate" hreflang="${other.hreflang}" href="${escapeXml(absolute(entry.path(other.code)))}"/>`,
         )
         .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(absolute(entry.path("en")))}"/>`)
         .join("\n");

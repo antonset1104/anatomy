@@ -62,7 +62,7 @@ export default async function LocaleLayout({
   const config = getLocale(locale);
 
   return (
-    <html lang={config.code} dir={config.dir} suppressHydrationWarning>
+    <html lang={config.htmlLang} dir={config.dir} suppressHydrationWarning>
       <head>
         {/* Google tag (gtag.js) */}
         <script

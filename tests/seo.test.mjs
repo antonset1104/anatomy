@@ -90,13 +90,15 @@ test("every page declares a canonical that points at itself", async () => {
 test("only translated indexable pages advertise language alternates", async () => {
   for (const path of ["/en", "/en/organ/heart", "/en/systems/cardiovascular", "/en/glossary"]) {
     const markup = await html(path);
-    const expectedLocales = path === "/en" || path.startsWith("/en/organ/") ? locales : locales.filter(locale => ["en", "id"].includes(locale.code));
+    const expectedLocales = path.startsWith("/en/organ/")
+      ? locales
+      : locales.filter(locale => ["en", "id"].includes(locale.code));
     for (const locale of expectedLocales) {
       const expected = `${ORIGIN}${path.replace("/en", `/${locale.code}`)}`;
       assert.ok(
-        markup.includes(`hrefLang="${locale.code}" href="${expected}"`) ||
-          markup.includes(`hreflang="${locale.code}" href="${expected}"`),
-        `${path} is missing an alternate for ${locale.code}`,
+        markup.includes(`hrefLang="${locale.hreflang}" href="${expected}"`) ||
+          markup.includes(`hreflang="${locale.hreflang}" href="${expected}"`),
+        `${path} is missing an alternate for ${locale.hreflang}`,
       );
     }
     if (expectedLocales.length === 2) assert.doesNotMatch(markup.split("</head>")[0], /<link[^>]+hrefLang="ja"|<link[^>]+hreflang="ja"/);
@@ -132,6 +134,13 @@ test("pages with incomplete translations remain accessible but are noindex", asy
   assert.match(robots, /noindex/);
   assert.match(robots, /follow/);
   assert.doesNotMatch(partial.split("</head>")[0], /<link[^>]+hreflang="ja"/i);
+});
+
+test("home pages with incomplete interface copy are not advertised as translated editions", async () => {
+  const partial = await html("/zh");
+  const robots = partial.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "";
+  assert.match(robots, /noindex/);
+  assert.doesNotMatch(partial.split("</head>")[0], /<link[^>]+hreflang="zh-Hans"/i);
 });
 
 test("organ pages describe themselves as medical reference material", async () => {
@@ -202,8 +211,8 @@ test("the sitemap lists only indexable translations with matching alternates", a
   assert.ok(body, "sitemap.xml should exist in an indexable build");
 
   const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const translatedPerLocale = 6 + systemIds.length;
-  const allLocalePages = 1 + organIds.length;
+  const translatedPerLocale = 7 + systemIds.length;
+  const allLocalePages = organIds.length;
   const studyPages = studyLanguages.length * (1 + studyModuleIds.length);
   assert.equal(locs.length, translatedPerLocale * 2 + allLocalePages * localeCodes.length + studyPages);
   assert.equal(new Set(locs).size, locs.length, "the sitemap repeats a URL");
@@ -233,15 +242,32 @@ test("rendered pages have no legacy AdSense or Funding Choices loader", async ()
 
 test("translated pages localise their own metadata", async () => {
   const markup = await html("/id/organ/heart");
-  assert.match(markup, /<html[^>]*lang="id"/);
+  assert.match(markup, /<html[^>]*lang="id-ID"/);
   assert.match(markup, /<title>Anatomi Jantung/);
   assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], `${ORIGIN}/id/organ/heart`);
 
   const page = jsonLd(markup).find((graph) => graph["@type"] === "MedicalWebPage");
-  assert.equal(page.inLanguage, "id");
+  assert.equal(page.inLanguage, "id-ID");
   assert.equal(page.name, "Jantung");
   // The Latin anchor is the same in every language — that is the point of it.
   assert.equal(page.about.alternateName, "Cor");
+});
+
+test("all official UN language organ editions declare localized SEO language metadata", async () => {
+  const official = locales.filter((locale) => locale.isUNOfficialLanguage);
+  assert.deepEqual(official.map((locale) => locale.code).sort(), ["ar", "en", "es", "fr", "ru", "zh"]);
+  for (const locale of official) {
+    const markup = await html(`/${locale.code}/organ/heart`);
+    assert.match(markup, new RegExp(`<html[^>]*lang="${locale.htmlLang}"`));
+    assert.match(markup, new RegExp(`hreflang="${locale.hreflang}"`, "i"));
+    assert.equal(
+      markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
+      `${ORIGIN}/${locale.code}/organ/heart`,
+    );
+    const description = markup.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+    assert.ok(description.length > 50, `/${locale.code}/organ/heart needs localized SEO description`);
+    if (locale.code !== "en") assert.doesNotMatch(description, /A muscular organ that pumps blood/);
+  }
 });
 
 test("every organ and system page renders in every locale", async () => {
