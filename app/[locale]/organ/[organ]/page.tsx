@@ -9,6 +9,7 @@ import { format } from "../../../i18n/types";
 import { isOrganId, organIds, type OrganId } from "../../../lib/anatomy-data";
 import { routes, studioLink } from "../../../lib/routes";
 import { anatomyPageGraph, breadcrumbGraph, pageMetadata } from "../../../lib/seo";
+import { getOrganSearchSnippet } from "../../../lib/organ-search-snippets";
 import { REVIEWED_DATE } from "../../../lib/content-meta";
 import { Breadcrumbs, ReviewedNote, SiteFooter, SiteHeader, StudioCta } from "../../../components/SiteChrome";
 import { StructuredData } from "../../../components/StructuredData";
@@ -64,15 +65,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const resolved = await resolve(await params);
   if (!resolved) return {};
   const { config, t, organ } = resolved;
+  const snippet = getOrganSearchSnippet(config.code, organ.id);
 
   return pageMetadata({
     locale: config,
     path: `/organ/${organ.id}`,
     type: "article",
-    title: format(localizedOrganTitles[config.code] ?? t.seo.organTitle, { organ: organ.name }),
+    title: snippet?.title ?? format(localizedOrganTitles[config.code] ?? t.seo.organTitle, { organ: organ.name }),
     // The dictionary description is a full sentence already, so the template
     // extends it rather than replacing it — no keyword-stuffed boilerplate.
-    description: (localizedOrganTitles[config.code] ? `${organ.description}${localizedOrganSummaries[config.code] ?? ""}` : format(t.seo.organDescription, {
+    description: snippet?.description ?? (localizedOrganTitles[config.code] ? `${organ.description}${localizedOrganSummaries[config.code] ?? ""}` : format(t.seo.organDescription, {
       description: organ.description,
       count: organ.hotspots.length,
       organ: organ.name,

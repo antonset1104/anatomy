@@ -335,3 +335,27 @@ test("the exported studio page needs no server to render its content", async () 
   assert.match(markup, /three-mount/);
   assert.match(markup, /anatomy-atelier:v2/, "expected the no-flash theme bootstrap");
 });
+
+// P7: high-impression, low-CTR Indonesian organ pages.
+test("Indonesian CTR pilot renders distinct, concise metadata and keeps canonicals", async () => {
+  const { getOrganSearchSnippet } = await import("../app/lib/organ-search-snippets.ts");
+  const ids = ["heart", "brain", "lungs", "pancreas", "kidneys", "skin"];
+  const seen = new Set();
+  for (const id of ids) {
+    const snippet = getOrganSearchSnippet("id", id);
+    const path = "/id/organ/" + id;
+    const markup = await html(path);
+    const title = (markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? "").replace(/&amp;/g, "&");
+    const desc = (markup.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "").replace(/&amp;/g, "&");
+    assert.ok(title.startsWith(snippet.title), path);
+    assert.ok(title.length <= 65, title);
+    assert.equal(desc, snippet.description);
+    assert.ok(desc.length >= 110 && desc.length <= 160, desc);
+    assert.ok(!seen.has(desc), path);
+    seen.add(desc);
+    assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + path);
+    assert.doesNotMatch(markup.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "", /noindex/);
+    assert.equal(getOrganSearchSnippet("en", id), undefined);
+  }
+  assert.equal(getOrganSearchSnippet("id", "not-an-organ"), undefined);
+});
