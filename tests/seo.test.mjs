@@ -359,3 +359,22 @@ test("Indonesian CTR pilot renders distinct, concise metadata and keeps canonica
   }
   assert.equal(getOrganSearchSnippet("id", "not-an-organ"), undefined);
 });
+
+
+// P9.3: heart learning content is available before JavaScript in both target languages.
+test("heart guides expose localized anatomy and blood flow with source links", async () => {
+  for (const [locale, heading, flow] of [
+    ["id", "Anatomi Jantung", "Urutan aliran darah pada jantung"],
+    ["en", "Heart Anatomy", "Blood flow through the heart"],
+  ]) {
+    const markup = await html("/" + locale + "/organ/heart");
+    assert.match(markup, new RegExp("<h1[^>]*>" + heading + "</h1>"));
+    assert.ok(markup.includes(flow));
+    assert.ok(markup.includes("https://www.nhlbi.nih.gov/health/heart/anatomy"));
+    assert.ok(markup.includes("https://www.nhlbi.nih.gov/health/heart/blood-flow"));
+    assert.ok(markup.includes('href="/' + locale + '/organ/lungs"'));
+    assert.match(markup, /<details>/);
+    assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + "/" + locale + "/organ/heart");
+  }
+  assert.doesNotMatch(await html("/id/organ/brain"), /id="heart-chambers"/);
+});

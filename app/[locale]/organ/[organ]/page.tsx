@@ -14,6 +14,7 @@ import { REVIEWED_DATE } from "../../../lib/content-meta";
 import { Breadcrumbs, ReviewedNote, SiteFooter, SiteHeader, StudioCta } from "../../../components/SiteChrome";
 import { StructuredData } from "../../../components/StructuredData";
 import { MetricBar } from "../../../components/primitives";
+import { HeartStudyGuide } from "../../../components/HeartStudyGuide";
 
 type Params = { locale: string; organ: string };
 
@@ -159,7 +160,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
               <span className="difficulty-chip" data-level={organ.difficulty}>{t.difficulty[organ.difficulty]}</span>
               {system && <Link href={routes.system(locale, system.id)}>{format(t.article.inSystem, { system: system.name })}</Link>}
             </p>
-            <h1>{organ.name}</h1>
+            <h1>{organ.id === "heart" && locale === "id" ? "Anatomi Jantung" : organ.id === "heart" && locale === "en" ? "Heart Anatomy" : organ.name}</h1>
             <p className="article-latin" lang="la">{organ.scientificName}</p>
             <p className="article-lead">{organ.description}</p>
             <StudioCta t={t} href={studioLink(locale, organ.id)} />
@@ -186,6 +187,8 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
             <p>{organ.medical}</p>
             <p>{organ.funFact}</p>
           </section>
+
+          {organ.id === "heart" && (locale === "id" || locale === "en") && <HeartStudyGuide locale={locale} />}
 
           <section aria-labelledby="key-facts">
             <h2 id="key-facts">{t.article.keyFacts}</h2>
