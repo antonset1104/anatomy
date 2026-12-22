@@ -100,9 +100,9 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
     .map((id) => organs.find((item) => item.id === id))
     .filter((item): item is (typeof organs)[number] => Boolean(item));
   const focusedStudy = organ.id === "eyeball"
-    ? { href: `https://eye.vijeron.com/study/${locale}`, label: locale === "id" ? "Pelajari anatomi mata lebih lanjut" : "Explore the eye study hub", description: locale === "id" ? "Modul terarah tentang jalur cahaya, refraksi, saraf optik, dan pemeriksaan mata." : "Guided lessons on the light path, refraction, optic nerve, and eye examinations." }
-    : organ.id === "brain"
-      ? { href: `https://ear.vijeron.com/study/${locale}`, label: locale === "id" ? "Pelajari telinga dan pendengaran" : "Explore the ear study hub", description: locale === "id" ? "Modul terarah tentang jalur bunyi, koklea, audiogram, dan sistem vestibular." : "Guided lessons on the sound path, cochlea, audiograms, and vestibular system." }
+    ? { href: `https://eye.vijeron.com${locale === "id" ? "/id/study/id" : "/en/"}`, label: locale === "id" ? "Pelajari anatomi mata lebih lanjut" : "Explore the eye study hub", description: locale === "id" ? "Modul terarah tentang jalur cahaya, refraksi, saraf optik, dan pemeriksaan mata." : "Guided lessons on the light path, refraction, optic nerve, and eye examinations." }
+    : (organ.id === "brain" || organ.id === "ear")
+      ? { href: `https://ear.vijeron.com${locale === "id" ? "/id/study/id" : "/en/"}`, label: locale === "id" ? "Pelajari telinga dan pendengaran" : "Explore the ear study hub", description: locale === "id" ? "Modul terarah tentang jalur bunyi, koklea, audiogram, dan sistem vestibular." : "Guided lessons on the sound path, cochlea, audiograms, and vestibular system." }
       : null;
 
   const trail = [
@@ -166,6 +166,11 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
             <h1>{organ.id === "heart" && locale === "id" ? "Anatomi Jantung" : organ.id === "heart" && locale === "en" ? "Heart Anatomy" : organ.name}</h1>
             <p className="article-latin" lang="la">{organ.scientificName}</p>
             <p className="article-lead">{organ.description}</p>
+            {!organ.illustrated && (
+              <p className="disclaimer-block" lang={locale === "id" ? "id" : "en"}>
+                {locale === "id" ? "Model 3D skematik yang disederhanakan, tidak berskala; bukan citra pasien atau referensi klinis yang tervalidasi." : "Simplified schematic 3D model, not to scale; not patient imaging or a clinically validated reference."}
+              </p>
+            )}
             <StudioCta t={t} href={studioLink(locale, organ.id)} />
           </header>
 
