@@ -351,3 +351,46 @@ test("the exported studio page needs no server to render its content", async () 
   assert.match(markup, /three-mount/);
   assert.match(markup, /anatomy-atelier:v2/, "expected the no-flash theme bootstrap");
 });
+
+// P7: high-impression, low-CTR Indonesian organ pages.
+test("Indonesian CTR pilot renders distinct, concise metadata and keeps canonicals", async () => {
+  const { getOrganSearchSnippet } = await import("../app/lib/organ-search-snippets.ts");
+  const ids = ["heart", "brain", "lungs", "pancreas", "kidneys", "skin"];
+  const seen = new Set();
+  for (const id of ids) {
+    const snippet = getOrganSearchSnippet("id", id);
+    const path = "/id/organ/" + id;
+    const markup = await html(path);
+    const title = (markup.match(/<title>([^<]+)<\/title>/)?.[1] ?? "").replace(/&amp;/g, "&");
+    const desc = (markup.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "").replace(/&amp;/g, "&");
+    assert.ok(title.startsWith(snippet.title), path);
+    assert.ok(title.length <= 65, title);
+    assert.equal(desc, snippet.description);
+    assert.ok(desc.length >= 110 && desc.length <= 160, desc);
+    assert.ok(!seen.has(desc), path);
+    seen.add(desc);
+    assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + path);
+    assert.doesNotMatch(markup.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "", /noindex/);
+    assert.equal(getOrganSearchSnippet("en", id), undefined);
+  }
+  assert.equal(getOrganSearchSnippet("id", "not-an-organ"), undefined);
+});
+
+
+// P9.3: heart learning content is available before JavaScript in both target languages.
+test("heart guides expose localized anatomy and blood flow with source links", async () => {
+  for (const [locale, heading, flow] of [
+    ["id", "Anatomi Jantung", "Urutan aliran darah pada jantung"],
+    ["en", "Heart Anatomy", "Blood flow through the heart"],
+  ]) {
+    const markup = await html("/" + locale + "/organ/heart");
+    assert.match(markup, new RegExp("<h1[^>]*>" + heading + "</h1>"));
+    assert.ok(markup.includes(flow));
+    assert.ok(markup.includes("https://www.nhlbi.nih.gov/health/heart/anatomy"));
+    assert.ok(markup.includes("https://www.nhlbi.nih.gov/health/heart/blood-flow"));
+    assert.ok(markup.includes('href="/' + locale + '/organ/lungs"'));
+    assert.match(markup, /<details>/);
+    assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + "/" + locale + "/organ/heart");
+  }
+  assert.doesNotMatch(await html("/id/organ/brain"), /id="heart-chambers"/);
+});
