@@ -10,6 +10,7 @@ import { isOrganId, organIds, type OrganId } from "../../../lib/anatomy-data";
 import { routes, studioLink } from "../../../lib/routes";
 import { anatomyPageGraph, breadcrumbGraph, pageMetadata } from "../../../lib/seo";
 import { getOrganSearchSnippet } from "../../../lib/organ-search-snippets";
+import { partialTranslationOrgans } from "../../../lib/seo";
 import { REVIEWED_DATE } from "../../../lib/content-meta";
 import { Breadcrumbs, ReviewedNote, SiteFooter, SiteHeader, StudioCta } from "../../../components/SiteChrome";
 import { StructuredData } from "../../../components/StructuredData";
@@ -146,7 +147,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
               description: hotspot.detail,
             })),
             image: organ.illustrated ? `/anatomy/${organ.id}/organ.webp` : "/og.jpg",
-            reviewed: REVIEWED_DATE,
+            reviewed: partialTranslationOrgans.has(organ.id) ? undefined : REVIEWED_DATE,
           }),
         ]}
       />
@@ -292,7 +293,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
             </section>
           )}
 
-          <ReviewedNote t={t} date={REVIEWED_DATE} />
+          {!partialTranslationOrgans.has(organ.id) && <ReviewedNote t={t} date={REVIEWED_DATE} />}
         </article>
       </main>
 

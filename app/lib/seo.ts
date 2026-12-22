@@ -42,9 +42,11 @@ export function absolute(path: string) {
 }
 
 const fullyTranslatedLocales = new Set(["en", "id"]);
+// These specimens have full copy only in EN/ID; other editions use English fallback.
+export const partialTranslationOrgans = new Set(["skull", "spine", "ribcage", "pelvis", "knee", "biceps", "ear", "stomach", "spleen", "thyroid", "uterus"]);
 
 export function indexableLocalesFor(path: string): string[] {
-  const available = path.startsWith("/organ/")
+  const available = path.startsWith("/organ/") && !partialTranslationOrgans.has(path.slice("/organ/".length))
     ? new Set(locales.map((entry) => entry.code))
     : fullyTranslatedLocales;
   return locales.filter((entry) => available.has(entry.code)).map((entry) => entry.code);
@@ -181,7 +183,7 @@ export function anatomyPageGraph(input: {
   conditions: string[];
   parts: { name: string; latin: string; description: string }[];
   image: string;
-  reviewed: string;
+  reviewed?: string;
 }): JsonLd {
   return {
     "@context": "https://schema.org",
@@ -191,7 +193,7 @@ export function anatomyPageGraph(input: {
     name: input.name,
     description: input.description,
     inLanguage: input.locale.htmlLang,
-    lastReviewed: input.reviewed,
+    ...(input.reviewed ? { lastReviewed: input.reviewed } : {}),
     audience: { "@type": "MedicalAudience", audienceType: "Students and general public" },
     isPartOf: { "@id": absolute("/#website") },
     publisher: { "@id": absolute("/#publisher") },

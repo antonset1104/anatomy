@@ -21,6 +21,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { localeCodes, locales } from "../app/i18n/config.ts";
 import { organIds, regionIds, systemIds } from "../app/lib/anatomy-data.ts";
+import { partialTranslationOrgans } from "../app/lib/seo.ts";
 import { studyLanguages, studyModuleIds } from "../app/lib/medical-study.ts";
 
 const ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://anatomy.vijeron.com";
@@ -222,9 +223,10 @@ test("the sitemap lists only indexable translations with matching alternates", a
 
   const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const translatedPerLocale = 8 + systemIds.length + regionIds.length;
-  const allLocalePages = organIds.length;
+  const allLocalePages = organIds.length - partialTranslationOrgans.size;
+  const partialPages = partialTranslationOrgans.size * 2;
   const studyPages = studyLanguages.length * (1 + studyModuleIds.length);
-  assert.equal(locs.length, translatedPerLocale * 2 + allLocalePages * localeCodes.length + studyPages);
+  assert.equal(locs.length, translatedPerLocale * 2 + allLocalePages * localeCodes.length + partialPages + studyPages);
   assert.equal(new Set(locs).size, locs.length, "the sitemap repeats a URL");
 
   for (const organ of organIds) {
@@ -234,22 +236,22 @@ test("the sitemap lists only indexable translations with matching alternates", a
   assert.ok(locs.includes(`${ORIGIN}/en`));
   assert.ok(locs.includes(`${ORIGIN}/en/privacy`));
   assert.ok(!locs.includes(`${ORIGIN}/ja/privacy`));
+  for (const organ of partialTranslationOrgans) for (const locale of localeCodes.filter(code => !["id","en"].includes(code))) assert.ok(!locs.includes(`${ORIGIN}/${locale}/organ/${organ}`));
   assert.ok(!locs.includes(`${ORIGIN}/ja/systems`));
 
   // Alternates are what stop twelve languages reading as twelve duplicates.
   assert.match(body, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
   assert.match(body, /hreflang="x-default"/);
   const alternates = [...body.matchAll(/<xhtml:link /g)];
-  assert.equal(alternates.length, translatedPerLocale * 2 * 3 + allLocalePages * localeCodes.length * (localeCodes.length + 1) + studyPages * (studyLanguages.length + 1));
+  assert.equal(alternates.length, translatedPerLocale * 2 * 3 + allLocalePages * localeCodes.length * (localeCodes.length + 1) + partialPages * 3 + studyPages * (studyLanguages.length + 1));
   assert.ok(!locs.some(url => url.endsWith('/donate')), "donation pages should not be indexed");
   assert.ok(!locs.includes(`${ORIGIN}/ja/study`), "language availability pages should not be indexed");
 });
 
-test("rendered pages include global AdSense & Analytics tags without Funding Choices", async () => {
+test("rendered pages have no legacy AdSense or Funding Choices loader", async () => {
   const markup = await html("/en/organ/heart");
-  assert.match(markup, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-6180580801533680/);
   assert.match(markup, /googletagmanager\.com\/gtag\/js\?id=G-79X7K7H4MJ/);
-  assert.doesNotMatch(markup, /fundingchoicesmessages\.google\.com|googlefcPresent/);
+  assert.doesNotMatch(markup, /fundingchoicesmessages\.google\.com|googlefcPresent|adsbygoogle\.js|google-adsense-account/);
 });
 
 test("translated pages localise their own metadata", async () => {
@@ -393,4 +395,18 @@ test("heart guides expose localized anatomy and blood flow with source links", a
     assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + "/" + locale + "/organ/heart");
   }
   assert.doesNotMatch(await html("/id/organ/brain"), /id="heart-chambers"/);
+});
+
+test("new specimens advertise only complete translations and no unsupported review date", async () => {
+  for (const organ of partialTranslationOrgans) {
+    for (const locale of ["en", "id", "fr"]) {
+      const markup = await readFile(new URL(`${locale}/organ/${organ}.html`, CLIENT_DIR), "utf8");
+      assert.equal(markup.match(/<link rel="canonical" href="([^"]+)"/)?.[1], `${ORIGIN}/${locale}/organ/${organ}`);
+      const robots = markup.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "";
+      assert.match(robots, locale === "fr" ? /noindex/ : /\bindex\b/);
+      assert.doesNotMatch(markup.split("</head>")[0], /<link[^>]+hreflang="fr"/i);
+      const page = jsonLd(markup).find(graph => graph["@type"] === "MedicalWebPage");
+      assert.equal(page.lastReviewed, undefined);
+    }
+  }
 });

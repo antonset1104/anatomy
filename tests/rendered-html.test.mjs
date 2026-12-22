@@ -53,7 +53,6 @@ test("server-renders the English workspace", async () => {
   // has to be inline in <head> rather than deferred with the bundle.
   assert.match(html, /root\.dataset\.theme = theme/, "expected the no-flash theme bootstrap");
   assert.match(html, /anatomy-atelier:v2/);
-  assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-6180580801533680/);
   assert.match(html, /googletagmanager\.com\/gtag\/js\?id=G-79X7K7H4MJ/);
   assert.match(html, /gtag\('config', 'G-79X7K7H4MJ'\);/);
   assert.match(html, /manifest\.webmanifest/);

@@ -9,8 +9,8 @@ import { format } from "../../../i18n/types";
 import { regionIds, type RegionId } from "../../../lib/anatomy-data";
 import { routes, studioLink } from "../../../lib/routes";
 import { breadcrumbGraph, pageMetadata, regionPageGraph } from "../../../lib/seo";
-import { REVIEWED_DATE } from "../../../lib/content-meta";
-import { Breadcrumbs, ReviewedNote, SiteFooter, SiteHeader, StudioCta } from "../../../components/SiteChrome";
+
+import { Breadcrumbs, SiteFooter, SiteHeader, StudioCta } from "../../../components/SiteChrome";
 import { StructuredData } from "../../../components/StructuredData";
 
 type Params = { locale: string; region: string };
@@ -140,7 +140,7 @@ export default async function RegionPage({ params }: { params: Promise<Params> }
           </section>
 
           <p className="disclaimer-block">{t.clinical.disclaimer}</p>
-          <ReviewedNote t={t} date={REVIEWED_DATE} />
+
         </article>
       </main>
 
