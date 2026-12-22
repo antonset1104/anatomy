@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Boxes, CornerDownLeft, Layers3, Play, Search, Sparkles } from "lucide-react";
-import type { Organ, System } from "../i18n/merge";
+import { ArrowRight, Boxes, Compass, CornerDownLeft, Layers3, Play, Search, Sparkles } from "lucide-react";
+import type { Organ, Region, System } from "../i18n/merge";
 import type { OrganId } from "../lib/anatomy-data";
 import { format, type UiDictionary } from "../i18n/types";
 
@@ -12,10 +12,11 @@ type Row =
   | { kind: "organ"; id: string; label: string; hint: string; organ: Organ }
   | { kind: "structure"; id: string; label: string; hint: string; organId: OrganId; hotspotId: string; color: string }
   | { kind: "system"; id: string; label: string; hint: string; system: System }
+  | { kind: "region"; id: string; label: string; hint: string; region: Region }
   | { kind: "lesson"; id: string; label: string; hint: string; organId: OrganId }
   | { kind: "action"; id: string; label: string; hint: string; run: () => void };
 
-const GROUP_ICON = { organ: Boxes, structure: Layers3, system: Sparkles, lesson: Play, action: ArrowRight };
+const GROUP_ICON = { organ: Boxes, structure: Layers3, system: Sparkles, region: Compass, lesson: Play, action: ArrowRight };
 const LIMIT_PER_GROUP = 5;
 
 /**
@@ -32,10 +33,12 @@ export function CommandPalette({
   locale,
   organs,
   systems,
+  regions,
   actions,
   onOpenOrgan,
   onOpenStructure,
   onOpenSystem,
+  onOpenRegion,
   onStartLesson,
   onClose,
 }: {
@@ -43,10 +46,12 @@ export function CommandPalette({
   locale: string;
   organs: Organ[];
   systems: System[];
+  regions: Region[];
   actions: CommandAction[];
   onOpenOrgan: (id: OrganId) => void;
   onOpenStructure: (organId: OrganId, hotspotId: string) => void;
   onOpenSystem: (system: System) => void;
+  onOpenRegion: (region: Region) => void;
   onStartLesson: (organId: OrganId) => void;
   onClose: () => void;
 }) {
@@ -92,6 +97,11 @@ export function CommandPalette({
       .slice(0, LIMIT_PER_GROUP)
       .map((system) => ({ kind: "system", id: `system:${system.id}`, label: system.name, hint: system.role, system }));
 
+    const regionRows: Row[] = regions
+      .filter((region) => needle.length > 0 && match(`${region.name} ${region.role}`))
+      .slice(0, LIMIT_PER_GROUP)
+      .map((region) => ({ kind: "region", id: `region:${region.id}`, label: region.name, hint: region.role, region }));
+
     const lessonRows: Row[] = organs
       .filter((organ) => needle.length > 0 && match(`${t.lessons.title} ${organ.name}`))
       .slice(0, LIMIT_PER_GROUP)
@@ -108,8 +118,8 @@ export function CommandPalette({
       .slice(0, LIMIT_PER_GROUP)
       .map((action) => ({ kind: "action", id: `action:${action.id}`, label: action.label, hint: t.search.actions, run: action.run }));
 
-    return [...organRows, ...structureRows, ...systemRows, ...lessonRows, ...actionRows];
-  }, [query, locale, organs, systems, actions, t]);
+    return [...organRows, ...structureRows, ...systemRows, ...regionRows, ...lessonRows, ...actionRows];
+  }, [query, locale, organs, systems, regions, actions, t]);
 
   // A filtered-down list must not leave the cursor pointing past the end, so the
   // effective index is clamped at read time rather than corrected afterwards.
@@ -123,6 +133,7 @@ export function CommandPalette({
     if (row.kind === "organ") onOpenOrgan(row.organ.id);
     if (row.kind === "structure") onOpenStructure(row.organId, row.hotspotId);
     if (row.kind === "system") onOpenSystem(row.system);
+    if (row.kind === "region") onOpenRegion(row.region);
     if (row.kind === "lesson") onStartLesson(row.organId);
     if (row.kind === "action") row.run();
     onClose();
@@ -151,6 +162,7 @@ export function CommandPalette({
     organ: t.search.organs,
     structure: t.search.structures,
     system: t.search.systems,
+    region: t.search.regions,
     lesson: t.search.lessons,
     action: t.search.actions,
   };

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, Copy, GraduationCap, Link2, Lock, Search, Share2, Trophy } from "lucide-react";
-import type { GlossaryEntry, Organ, System } from "../i18n/merge";
+import type { GlossaryEntry, Organ, Region, System } from "../i18n/merge";
 import { format, type UiDictionary } from "../i18n/types";
 import type { OrganId } from "../lib/anatomy-data";
 import { achievementIds, masteryPercent, type Prefs, type Progress } from "../lib/store";
@@ -40,6 +40,55 @@ export function SystemsSheet({
                 </div>
               </header>
               <p>{system.role}</p>
+              <div className="system-members">
+                {members.map((organ) => (
+                  <button key={organ.id} type="button" onClick={() => onOpenOrgan(organ.id)}>
+                    <span className="organ-glyph" style={{ "--item-accent": organ.accent } as React.CSSProperties}>
+                      <OrganArt organ={organ} asset="thumb" alt="" size={34} />
+                    </span>
+                    {organ.name}
+                    <ArrowRight size={12} />
+                  </button>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </Modal>
+  );
+}
+
+export function RegionsSheet({
+  t,
+  regions,
+  organs,
+  onOpenOrgan,
+  onClose,
+}: {
+  t: UiDictionary;
+  regions: Region[];
+  organs: Organ[];
+  onOpenOrgan: (id: OrganId) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={t.regions.title} subtitle={t.regions.subtitle} closeLabel={t.common.close} onClose={onClose} size="lg">
+      <div className="system-grid">
+        {regions.map((region) => {
+          const members = region.organs
+            .map((id) => organs.find((organ) => organ.id === id))
+            .filter((organ): organ is Organ => Boolean(organ));
+          return (
+            <article key={region.id} className="system-card" style={{ "--chip-accent": region.accent } as React.CSSProperties}>
+              <header>
+                <span className="system-glyph">{region.icon}</span>
+                <div>
+                  <h3>{region.name}</h3>
+                  <small>{format(t.regions.organCount, { count: members.length })}</small>
+                </div>
+              </header>
+              <p>{region.role}</p>
               <div className="system-members">
                 {members.map((organ) => (
                   <button key={organ.id} type="button" onClick={() => onOpenOrgan(organ.id)}>

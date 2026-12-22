@@ -9,6 +9,7 @@ import {
   Compass,
   GraduationCap,
   Globe,
+  Layers,
   LibraryBig,
   Monitor,
   Moon,
@@ -82,7 +83,7 @@ function ThemeToggle({ t, theme, onChange }: { t: UiDictionary; theme: Prefs["th
   );
 }
 
-export type TopBarView = "explore" | "systems" | "lessons" | "glossary" | "progress";
+export type TopBarView = "explore" | "systems" | "regions" | "lessons" | "glossary" | "progress";
 
 export function TopBar({
   t,
@@ -112,6 +113,7 @@ export function TopBar({
   const nav: { id: TopBarView; label: string; icon: typeof Compass }[] = [
     { id: "explore", label: t.nav.explore, icon: Compass },
     { id: "systems", label: t.nav.systems, icon: BrainCircuit },
+    { id: "regions", label: t.nav.regions, icon: Layers },
     { id: "lessons", label: t.nav.lessons, icon: GraduationCap },
     { id: "glossary", label: t.nav.glossary, icon: BookMarked },
   ];

@@ -51,6 +51,22 @@
 .library-search input::placeholder { color: var(--faint); }
 .library-search button { border: 0; background: none; color: var(--faint); display: grid; place-items: center; }
 
+.taxonomy-switch {
+  display: flex;
+}
+
+.taxonomy-switch .segmented {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.system-chips {
+  max-height: 112px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
 .system-chips,
 .layer-filter {
   display: flex;

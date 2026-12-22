@@ -16,6 +16,7 @@ export function SiteHeader({ locale, t }: { locale: LocaleConfig; t: UiDictionar
   const nav = [
     { href: routes.study(locale.code), label: studentNav[locale.code].study },
     { href: routes.systems(locale.code), label: t.pages.systemsTitle },
+    { href: routes.regions(locale.code), label: t.pages.regionsTitle },
     { href: routes.glossary(locale.code), label: t.pages.glossaryTitle },
     { href: routes.lessons(locale.code), label: t.pages.lessonsTitle },
     { href: routes.about(locale.code), label: t.pages.aboutTitle },
@@ -90,6 +91,7 @@ export function SiteFooter({
           <ul>
             <li><Link href={routes.studio(locale.code)}>{t.site.openStudio}</Link></li>
             <li><Link href={routes.systems(locale.code)}>{t.pages.systemsTitle}</Link></li>
+            <li><Link href={routes.regions(locale.code)}>{t.pages.regionsTitle}</Link></li>
             <li><Link href={routes.glossary(locale.code)}>{t.pages.glossaryTitle}</Link></li>
             <li><Link href={routes.lessons(locale.code)}>{t.pages.lessonsTitle}</Link></li>
             <li><Link href={routes.study(locale.code)}>{studentNav[locale.code].study}</Link></li>

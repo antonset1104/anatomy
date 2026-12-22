@@ -111,6 +111,7 @@ export default async function SystemPage({ params }: { params: Promise<Params> }
                     <p className="structure-latin" lang="la">{organ.scientificName}</p>
                     <p>{organ.description}</p>
                     <dl className="inline-facts">
+                      <div><dt>{t.info.region}</dt><dd>{organ.regionName}</dd></div>
                       <div><dt>{t.info.function}</dt><dd>{organ.function}</dd></div>
                       <div><dt>{t.info.location}</dt><dd>{organ.location}</dd></div>
                       <div><dt>{t.structures.title}</dt><dd>{format(t.structures.count, { count: organ.hotspots.length })}</dd></div>

@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "Haarfollikel", detail: "Verankert jedes Haar" },
     },
   },
+  skull: {
+    name: "Schädel",
+    system: "Skelettsystem",
+    description: "Eine schützende knöcherne Kapsel aus 22 Knochen, die das Gehirn umgibt und das Gesicht sowie Sinneshöhlen formt.",
+  },
+  spine: {
+    name: "Wirbelsäule",
+    system: "Skelettsystem",
+    description: "Eine gegliederte Säule aus 33 Wirbeln und Bandscheiben, die den Rumpf trägt und das Rückenmark schützt.",
+  },
+  ribcage: {
+    name: "Brustkorb",
+    system: "Skelettsystem",
+    description: "Ein elastischer Korb aus Rippen, Brustbein und Rippenknorpeln, der Herz und Lungen schützt.",
+  },
+  pelvis: {
+    name: "Becken",
+    system: "Skelettsystem",
+    description: "Ein stabiler Knochenring, der das Körpergewicht auf die Beine überträgt und die Beckenorgane trägt.",
+  },
+  knee: {
+    name: "Kniegelenk",
+    system: "Gelenksystem",
+    description: "Das größte Synovialgelenk des Körpers mit Oberschenkel, Schienbein, Kniescheibe, Menisken und Kreuzbändern.",
+  },
+  biceps: {
+    name: "Bizeps",
+    system: "Muskelsystem",
+    description: "Zweiköpfiger Beugemuskel des Oberarms, der den Unterarm auswärtsdreht und das Ellenbogengelenk beugt.",
+  },
+  ear: {
+    name: "Ohr",
+    system: "Sinnessystem",
+    description: "Ein präzises Sinnesorgan, das Schallwellen in Hörnervensignale umwandelt und Gleichgewicht erfasst.",
+  },
+  stomach: {
+    name: "Magen",
+    system: "Verdauungssystem",
+    description: "Ein J-förmiges Hohlorgan, das Nahrung durchmischt, Magensäure absondert und schrittweise weitergibt.",
+  },
+  spleen: {
+    name: "Milz",
+    system: "Lymphatisches System",
+    description: "Das größte lymphatische Organ, das gealterte rote Blutkörperchen filtert und Immunreaktionen steuert.",
+  },
+  thyroid: {
+    name: "Schilddrüse",
+    system: "Endokrines System",
+    description: "Eine schmetterlingsförmige Halsdrüse vor der Luftröhre, die den Stoffwechsel durch Schilddrüsenhormone steuert.",
+  },
+  uterus: {
+    name: "Gebärmutter und Eierstöcke",
+    system: "Fortpflanzungssystem",
+    description: "Ein muskulöses Beckenorgan mit Eileitern und Eierstöcken für Eisprung, Einnistung und Schwangerschaft.",
+  },
 };

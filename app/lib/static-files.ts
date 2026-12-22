@@ -1,5 +1,5 @@
 import { locales } from "../i18n/config";
-import { organIds, systemIds } from "./anatomy-data";
+import { organIds, regionIds, systemIds } from "./anatomy-data";
 import { REVIEWED_DATE } from "./content-meta";
 import { absolute, indexableLocalesFor, isIndexable } from "./seo";
 import { studyLanguages, studyModuleIds, STUDY_UPDATED } from "./medical-study";
@@ -45,6 +45,7 @@ type SitemapEntry = { path: (locale: string) => string; priority: number; change
 const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: (locale) => `/${locale}`, priority: 1.0, changefreq: "weekly" },
   { path: (locale) => `/${locale}/systems`, priority: 0.8, changefreq: "monthly" },
+  { path: (locale) => `/${locale}/regions`, priority: 0.8, changefreq: "monthly" },
   { path: (locale) => `/${locale}/glossary`, priority: 0.8, changefreq: "monthly" },
   { path: (locale) => `/${locale}/lessons`, priority: 0.7, changefreq: "monthly" },
   { path: (locale) => `/${locale}/study`, priority: 0.9, changefreq: "monthly", languages: studyLanguages, modified: STUDY_UPDATED },
@@ -59,6 +60,11 @@ const SITEMAP_ENTRIES: SitemapEntry[] = [
   })),
   ...systemIds.map((system) => ({
     path: (locale: string) => `/${locale}/systems/${system}`,
+    priority: 0.7,
+    changefreq: "monthly",
+  })),
+  ...regionIds.map((region) => ({
+    path: (locale: string) => `/${locale}/regions/${region}`,
     priority: 0.7,
     changefreq: "monthly",
   })),

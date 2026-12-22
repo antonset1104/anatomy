@@ -1,4 +1,4 @@
-import type { OrganId, SystemId } from "./anatomy-data";
+import type { OrganId, RegionId, SystemId } from "./anatomy-data";
 
 /**
  * Every URL in one place. The studio used to be the only route, with everything
@@ -11,6 +11,8 @@ export const routes = {
   organ: (locale: string, organ: OrganId) => `/${locale}/organ/${organ}`,
   systems: (locale: string) => `/${locale}/systems`,
   system: (locale: string, system: SystemId) => `/${locale}/systems/${system}`,
+  regions: (locale: string) => `/${locale}/regions`,
+  region: (locale: string, region: RegionId) => `/${locale}/regions/${region}`,
   glossary: (locale: string) => `/${locale}/glossary`,
   lessons: (locale: string) => `/${locale}/lessons`,
   study: (locale: string) => `/${locale}/study`,

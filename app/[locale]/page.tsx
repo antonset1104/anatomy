@@ -7,7 +7,7 @@ import { SiteFooter } from "../components/SiteChrome";
 import { StructuredData } from "../components/StructuredData";
 import { getDictionary } from "../i18n/dictionaries";
 import { getLocale, isLocale, localeCodes } from "../i18n/config";
-import { buildOrgans, buildSystems } from "../i18n/merge";
+import { buildOrgans, buildRegions, buildSystems } from "../i18n/merge";
 import { format } from "../i18n/types";
 import { routes } from "../lib/routes";
 import { studentNav } from "../lib/student-ui";
@@ -40,6 +40,7 @@ export default async function Home({ params }: { params: Promise<Params> }) {
   const t = dictionary.ui;
   const organs = buildOrgans(dictionary.organs, t);
   const systems = buildSystems(t);
+  const regions = buildRegions(t);
 
   return (
     <>
@@ -113,8 +114,18 @@ export default async function Home({ params }: { params: Promise<Params> }) {
             ))}
           </ul>
 
+          <h2>{t.pages.regionsTitle}</h2>
+          <ul className="studio-index-links">
+            {regions.map((region) => (
+              <li key={region.id}>
+                <Link href={routes.region(locale, region.id)}>{region.name}</Link>
+              </li>
+            ))}
+          </ul>
+
           <ul className="studio-index-links">
             <li><Link href={routes.systems(locale)}>{t.pages.systemsTitle}</Link></li>
+            <li><Link href={routes.regions(locale)}>{t.pages.regionsTitle}</Link></li>
             <li><Link href={routes.glossary(locale)}>{t.pages.glossaryTitle}</Link></li>
             <li><Link href={routes.lessons(locale)}>{t.pages.lessonsTitle}</Link></li>
             <li><Link href={routes.about(locale)}>{t.pages.aboutTitle}</Link></li>

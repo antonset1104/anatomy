@@ -27,7 +27,7 @@ import { Measure, MetricBar, OrganArt, Ring } from "./primitives";
 
 export type Tab = "overview" | "structures" | "clinical" | "physiology" | "notes";
 
-const LAYER_ORDER = ["surface", "chamber", "vessel", "duct", "nerve", "deep"] as const;
+const LAYER_ORDER = ["surface", "bone", "cartilage", "muscle", "ligament", "chamber", "vessel", "duct", "nerve", "deep"] as const;
 
 /**
  * Mounted with a `key` per specimen, so the draft seeds itself from the saved
@@ -171,6 +171,7 @@ export function Inspector({
         <div className="info-kicker">
           <span className="difficulty-chip" data-level={organ.difficulty}>{t.difficulty[organ.difficulty]}</span>
           <span>{organ.system}</span>
+          <span>· {organ.regionName}</span>
         </div>
         <div className="info-title-row">
           <div>
@@ -235,6 +236,7 @@ export function Inspector({
               <div><dt><span>◇</span> {t.info.size}</dt><dd><Measure>{organ.size}</Measure></dd></div>
               <div><dt><span>♙</span> {t.info.weight}</dt><dd><Measure>{organ.weight}</Measure></dd></div>
               <div><dt><span>⌁</span> {t.info.daily}</dt><dd><Measure>{organ.dailyFact}</Measure></dd></div>
+              <div><dt><span>⌖</span> {t.info.region}</dt><dd><Measure>{organ.regionName}</Measure></dd></div>
               <div><dt><span>⌖</span> {t.info.location}</dt><dd><Measure>{organ.location}</Measure></dd></div>
               <div><dt><span>❋</span> {t.info.bloodSupply}</dt><dd><Measure>{organ.bloodSupply}</Measure></dd></div>
               <div><dt><span>◈</span> {t.info.function}</dt><dd><Measure>{organ.function}</Measure></dd></div>

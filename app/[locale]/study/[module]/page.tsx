@@ -42,7 +42,7 @@ export default async function ModulePage({ params }: Props) {
         <section><h2>{t.objectives}</h2><ul>{item.objectives.map(o => <li key={o}>{o}</li>)}</ul></section>
         {item.sections.map(s => <section key={s.title}><h2>{s.title}</h2><p>{s.body}</p></section>)}
         <section><h2>{t.station}</h2><p>{item.task}</p><details className="study-answer"><summary>{t.reveal}</summary><p>{item.reasoning}</p></details></section>
-        {module === "synovial-joints" ? <p className="study-note">{t.noModel}</p> : <Link className="studio-cta" href={studioLink(locale, item.organ)}>{t.explore} →</Link>}
+        <Link className="studio-cta" href={studioLink(locale, item.organ)}>{t.explore} →</Link>
         <section><h2>{t.sources}</h2><ul>{item.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul></section>
       </article>
       <StudyTools modules={[item]} locale={locale} />

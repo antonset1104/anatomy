@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "毛包", detail: "一本一本の毛を支える" },
     },
   },
+  skull: {
+    name: "頭蓋骨",
+    system: "骨格系",
+    description: "脳を保護し、顔面と感覚器の腔を形成する22個の骨からなる堅牢な骨格構造です。",
+  },
+  spine: {
+    name: "脊柱（背骨）",
+    system: "骨格系",
+    description: "33個の椎骨と椎間板が連なり、体幹を支えながら脊髄を保護する柔軟な軸骨格です。",
+  },
+  ribcage: {
+    name: "胸郭",
+    system: "骨格系",
+    description: "肋骨・胸骨・肋軟骨からなり、心臓と肺を保護しつつ呼吸に合わせて広がる弾性構造です。",
+  },
+  pelvis: {
+    name: "骨盤",
+    system: "骨格系",
+    description: "上半身の荷重を下肢へ伝え、骨盤内臓器を支える頑丈な環状骨格です。",
+  },
+  knee: {
+    name: "膝関節",
+    system: "関節系",
+    description: "大腿骨・脛骨・膝蓋骨に半月板と十字靱帯が組み合わさる人体最大の滑膜関節です。",
+  },
+  biceps: {
+    name: "上腕二頭筋",
+    system: "筋系",
+    description: "上腕前面にある二頭の屈筋で、前腕の回外と肘関節の屈曲を担います。",
+  },
+  ear: {
+    name: "耳",
+    system: "感覚器系",
+    description: "音波を聴覚信号へ変換し、同時に頭部の回転や傾きから平衡感覚を捉える感覚器です。",
+  },
+  stomach: {
+    name: "胃",
+    system: "消化器系",
+    description: "胃酸と消化酵素で食物を混和・分解し、十二指腸へ少しずつ送り出すJ字型の筋性器官です。",
+  },
+  spleen: {
+    name: "脾臓",
+    system: "リンパ・免疫系",
+    description: "老化した赤血球を濾過し、迅速な免疫応答を担う人体最大の二次リンパ器官です。",
+  },
+  thyroid: {
+    name: "甲状腺",
+    system: "内分泌系",
+    description: "気管の前面を抱く蝶形の分泌腺で、甲状腺ホルモンにより全身の代謝速度を調節します。",
+  },
+  uterus: {
+    name: "子宮と卵巣",
+    system: "生殖器系",
+    description: "卵管と卵巣を伴う厚い筋壁の骨盤内臓器で、排卵・着床・妊娠を支えます。",
+  },
 };

@@ -245,6 +245,36 @@ export function systemPageGraph(input: {
   };
 }
 
+export function regionPageGraph(input: {
+  locale: LocaleConfig;
+  path: string;
+  name: string;
+  description: string;
+  organs: { name: string; latin: string; path: string }[];
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "@id": absolute(`${input.path}#page`),
+    url: absolute(input.path),
+    name: input.name,
+    description: input.description,
+    inLanguage: input.locale.htmlLang,
+    isPartOf: { "@id": absolute("/#website") },
+    about: {
+      "@type": "AnatomicalStructure",
+      name: input.name,
+      description: input.description,
+      subStructure: input.organs.map((organ) => ({
+        "@type": "AnatomicalStructure",
+        name: organ.name,
+        alternateName: organ.latin,
+        url: absolute(organ.path),
+      })),
+    },
+  };
+}
+
 export function collectionGraph(input: {
   locale: LocaleConfig;
   path: string;

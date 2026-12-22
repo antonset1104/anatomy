@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "毛囊", detail: "固定每一根毛发" },
     },
   },
+  skull: {
+    name: "颅骨",
+    system: "骨骼系统",
+    description: "由22块骨组成的保护性骨腔，包裹大脑并构成面部轮廓与感觉器官窝。",
+  },
+  spine: {
+    name: "脊柱",
+    system: "骨骼系统",
+    description: "由33块椎骨和椎间盘组成的柔性中轴结构，支撑躯干重量并保护脊髓。",
+  },
+  ribcage: {
+    name: "胸廓",
+    system: "骨骼系统",
+    description: "由肋骨、胸骨和肋软骨构成的弹性骨笼，保护心肺并随呼吸舒缩。",
+  },
+  pelvis: {
+    name: "骨盆",
+    system: "骨骼系统",
+    description: "坚固的环形骨带，将上半身重量传导至下肢并承托盆腔脏器。",
+  },
+  knee: {
+    name: "膝关节",
+    system: "关节系统",
+    description: "人体最大的滑膜关节，结合股骨、胫骨、髌骨、半月板与交叉韧带实现屈伸与承重。",
+  },
+  biceps: {
+    name: "肱二头肌",
+    system: "肌肉系统",
+    description: "位于上臂前侧的双头屈肌，负责前臂旋后以及屈曲肘关节。",
+  },
+  ear: {
+    name: "耳",
+    system: "感觉系统",
+    description: "将声波转化为听觉神经信号并通过前庭与半规管维持人体平衡的精密感官。",
+  },
+  stomach: {
+    name: "胃",
+    system: "消化系统",
+    description: "J形肌性消化器官，分泌胃酸与消化酶搅拌食物并节律性排入十二指肠。",
+  },
+  spleen: {
+    name: "脾",
+    system: "淋巴与免疫系统",
+    description: "人体最大的次级淋巴器官，负责滤除衰老红细胞并协调免疫应答。",
+  },
+  thyroid: {
+    name: "甲状腺",
+    system: "内分泌系统",
+    description: "位于颈部气管前方的蝴蝶形内分泌腺，通过甲状腺激素调节全身代谢速率。",
+  },
+  uterus: {
+    name: "子宫与卵巢",
+    system: "生殖系统",
+    description: "位于盆腔的厚壁肌性器官，协同输卵管与卵巢支持排卵、着床与妊娠发育。",
+  },
 };

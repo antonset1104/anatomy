@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { getLocale, isLocale, localeCodes } from "../../../i18n/config";
 import { getDictionary } from "../../../i18n/dictionaries";
-import { buildOrgans, buildSystems, indexOrgans } from "../../../i18n/merge";
+import { buildOrgans, buildRegions, buildSystems, indexOrgans } from "../../../i18n/merge";
 import { format } from "../../../i18n/types";
 import { isOrganId, organIds, type OrganId } from "../../../lib/anatomy-data";
 import { routes, studioLink } from "../../../lib/routes";
@@ -57,6 +57,7 @@ async function resolve({ locale, organ }: Params) {
     organs,
     organ: indexOrgans(organs)[organ as OrganId],
     systems: buildSystems(dictionary.ui),
+    regions: buildRegions(dictionary.ui),
   };
 }
 
@@ -87,10 +88,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function OrganPage({ params }: { params: Promise<Params> }) {
   const resolved = await resolve(await params);
   if (!resolved) notFound();
-  const { config, t, organ, organs, systems } = resolved;
+  const { config, t, organ, organs, systems, regions } = resolved;
   const locale = config.code;
 
   const system = systems.find((entry) => entry.id === organ.systemId);
+  const region = regions.find((entry) => entry.id === organ.regionId);
   const related = organ.related
     .map((id) => organs.find((item) => item.id === id))
     .filter((item): item is (typeof organs)[number] => Boolean(item));
@@ -156,6 +158,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
             <p className="article-kicker">
               <span className="difficulty-chip" data-level={organ.difficulty}>{t.difficulty[organ.difficulty]}</span>
               {system && <Link href={routes.system(locale, system.id)}>{format(t.article.inSystem, { system: system.name })}</Link>}
+              {region && <Link href={routes.region(locale, region.id)}>{format(t.article.inRegion, { region: region.name })}</Link>}
             </p>
             <h1>{organ.name}</h1>
             <p className="article-latin" lang="la">{organ.scientificName}</p>

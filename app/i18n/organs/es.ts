@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "Folículo piloso", detail: "Ancla cada pelo" },
     },
   },
+  skull: {
+    name: "Cráneo",
+    system: "Sistema esquelético",
+    description: "Bóveda ósea de 22 huesos que protege el encéfalo, da forma al rostro y aloja las cavidades sensoriales.",
+  },
+  spine: {
+    name: "Columna vertebral",
+    system: "Sistema esquelético",
+    description: "Eje articulado de 33 vértebras y discos intervertebrales que sostiene el tronco y protege la médula espinal.",
+  },
+  ribcage: {
+    name: "Caja torácica",
+    system: "Sistema esquelético",
+    description: "Armazón elástico de costillas, esternón y cartílagos costales que protege el corazón y los pulmones.",
+  },
+  pelvis: {
+    name: "Pelvis",
+    system: "Sistema esquelético",
+    description: "Anillo óseo robusto que transfiere el peso del tronco a las piernas y resguarda las vísceras pélvicas.",
+  },
+  knee: {
+    name: "Articulación de la rodilla",
+    system: "Sistema articular",
+    description: "La mayor articulación sinovial del cuerpo, que integra fémur, tibia, rótula, meniscos y ligamentos cruzados.",
+  },
+  biceps: {
+    name: "Músculo bíceps braquial",
+    system: "Sistema muscular",
+    description: "Músculo de dos cabezas en la parte anterior del brazo que supina el antebrazo y flexiona el codo.",
+  },
+  ear: {
+    name: "Oído",
+    system: "Sistema sensorial",
+    description: "Órgano mecanosensorial que transforma las ondas sonoras en señales auditivas y percibe el equilibrio.",
+  },
+  stomach: {
+    name: "Estómago",
+    system: "Sistema digestivo",
+    description: "Reservorio muscular en forma de J que mezcla los alimentos con ácido clorhídrico y enzimas digestivas.",
+  },
+  spleen: {
+    name: "Bazo",
+    system: "Sistema linfático",
+    description: "El mayor órgano linfoide secundario, encargado de filtrar glóbulos rojos envejecidos y coordinar la inmunidad.",
+  },
+  thyroid: {
+    name: "Glándula tiroides",
+    system: "Sistema endocrino",
+    description: "Glándula cervical con forma de mariposa que abraza la tráquea y regula el metabolismo mediante tiroxina.",
+  },
+  uterus: {
+    name: "Útero y ovarios",
+    system: "Sistema reproductor",
+    description: "Órgano pélvico muscular acompañado de trompas uterinas y ovarios para la ovulación y la gestación.",
+  },
 };

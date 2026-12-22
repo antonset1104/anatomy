@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "Follicule pileux", detail: "Ancre chaque poil" },
     },
   },
+  skull: {
+    name: "Crâne",
+    system: "Système squelettique",
+    description: "Voûte osseuse de 22 os qui protège l'encéphale, structure la face et abrite les organes des sens.",
+  },
+  spine: {
+    name: "Colonne vertébrale",
+    system: "Système squelettique",
+    description: "Axe souple de 33 vertèbres et disques intervertébraux soutenant le tronc et protégeant la moelle épinière.",
+  },
+  ribcage: {
+    name: "Cage thoracique",
+    system: "Système squelettique",
+    description: "Structure souple de côtes, sternum et cartilages costaux protégeant le cœur et les poumons.",
+  },
+  pelvis: {
+    name: "Bassin (Pelvis)",
+    system: "Système squelettique",
+    description: "Anneau osseux transférant le poids du haut du corps vers les membres inférieurs et protégeant les viscères.",
+  },
+  knee: {
+    name: "Articulation du genou",
+    system: "Système articulaire",
+    description: "Plus grande articulation synoviale du corps, unissant fémur, tibia et rotule avec ménisques et ligaments croisés.",
+  },
+  biceps: {
+    name: "Muscle biceps brachial",
+    system: "Système musculaire",
+    description: "Muscle à deux chefs de la loge antérieure du bras assurant la supination de l'avant-bras et la flexion du coude.",
+  },
+  ear: {
+    name: "Oreille",
+    system: "Système sensoriel",
+    description: "Organe sensoriel de précision convertissant les ondes acoustiques en audition et les mouvements en équilibre.",
+  },
+  stomach: {
+    name: "Estomac",
+    system: "Système digestif",
+    description: "Réservoir musculaire en forme de J brassant les aliments avec l'acide gastrique et les enzymes digestives.",
+  },
+  spleen: {
+    name: "Rate",
+    system: "Système lymphatique",
+    description: "Plus grand organe lymphoïde secondaire, filtrant les globules rouges âgés et activant la réponse immunitaire.",
+  },
+  thyroid: {
+    name: "Glande thyroïde",
+    system: "Système endocrinien",
+    description: "Glande cervicale en forme de papillon posée sur la trachée qui règle le métabolisme grâce aux hormones thyroïdiennes.",
+  },
+  uterus: {
+    name: "Utérus et ovaires",
+    system: "Système reproducteur",
+    description: "Organe pelvien musculaire entouré des trompes utérines et des ovaires pour l'ovulation et la gestation.",
+  },
 };

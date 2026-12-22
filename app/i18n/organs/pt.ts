@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "Folículo piloso", detail: "Ancora cada pelo" },
     },
   },
+  skull: {
+    name: "Crânio",
+    system: "Sistema esquelético",
+    description: "Abóbada óssea de 22 ossos que protege o encéfalo, molda o rosto e abriga as cavidades sensoriais.",
+  },
+  spine: {
+    name: "Coluna vertebral",
+    system: "Sistema esquelético",
+    description: "Eixo articulado de 33 vértebras e discos intervertebrais que sustenta o tronco e protege a medula espinal.",
+  },
+  ribcage: {
+    name: "Caixa torácica",
+    system: "Sistema esquelético",
+    description: "Estrutura elástica de costelas, esterno e cartilagens costais que protege o coração e os pulmões.",
+  },
+  pelvis: {
+    name: "Pelve",
+    system: "Sistema esquelético",
+    description: "Anel ósseo resistente que transfere o peso corporal para os membros inferiores e abriga órgãos pélvicos.",
+  },
+  knee: {
+    name: "Articulação do joelho",
+    system: "Sistema articular",
+    description: "Maior articulação sinovial do corpo, reunindo fêmur, tíbia, patela, meniscos e ligamentos cruzados.",
+  },
+  biceps: {
+    name: "Músculo bíceps braquial",
+    system: "Sistema muscular",
+    description: "Músculo de duas cabeças na região anterior do braço que supina o antebraço e flexiona o cotovelo.",
+  },
+  ear: {
+    name: "Orelha",
+    system: "Sistema sensorial",
+    description: "Órgão sensorial que converte ondas sonoras em audição e detecta movimentos da cabeça para o equilíbrio.",
+  },
+  stomach: {
+    name: "Estômago",
+    system: "Sistema digestório",
+    description: "Reservatório muscular em forma de J que mistura alimentos com ácido gástrico e enzimas digestivas.",
+  },
+  spleen: {
+    name: "Baço",
+    system: "Sistema linfático",
+    description: "O maior órgão linfoide secundário, responsável por filtrar hemácias envelhecidas e coordenar a imunidade.",
+  },
+  thyroid: {
+    name: "Glândula tireoide",
+    system: "Sistema endócrino",
+    description: "Glândula cervical em forma de borboleta sobre a traqueia que regula o metabolismo corporal.",
+  },
+  uterus: {
+    name: "Útero e ovários",
+    system: "Sistema reprodutor",
+    description: "Órgão pélvico muscular acompanhado de tubas uterinas e ovários para ovulação, implantação e gestação.",
+  },
 };

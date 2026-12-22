@@ -36,7 +36,7 @@ export default async function StudyPage({ params }: Props) {
       <nav className="study-controls" aria-label={ui.language.label}><Link href="/en/study" lang="en" hrefLang="en">English</Link><Link href="/id/study" lang="id" hrefLang="id">Bahasa Indonesia</Link></nav>
       {available && <>
         <p className="study-disclosure">{t.scope}</p>
-        <p>{t.updated}: <time dateTime={STUDY_UPDATED}>{STUDY_UPDATED}</time> · 8 {t.modules.toLowerCase()} · 16 {t.quiz.toLowerCase()}</p>
+        <p>{t.updated}: <time dateTime={STUDY_UPDATED}>{STUDY_UPDATED}</time> · {modules.length} {t.modules.toLowerCase()} · {modules.reduce((sum, item) => sum + item.questions.length, 0)} {t.quiz.toLowerCase()}</p>
         <div className="hub-grid">{modules.map((m, i) => <article className="hub-card" key={m.id}><p className="hub-meta">{String(i + 1).padStart(2, "0")}</p><h2><Link href={`/${locale}/study/${m.id}`}>{m.title}</Link></h2><p>{m.summary}</p><ul>{m.objectives.map(o => <li key={o}>{o}</li>)}</ul><Link className="text-link" href={`/${locale}/study/${m.id}`}>{t.start} →</Link></article>)}</div>
         <StudyTools modules={modules} locale={locale} />
         <StructuredData graphs={[{ "@context": "https://schema.org", "@type": "CollectionPage", name: studentNav[locale].study, url: absolute(`/${locale}/study`), inLanguage: locale, dateModified: STUDY_UPDATED, description: t.intro, hasPart: modules.map(m => ({ "@type": "LearningResource", name: m.title, url: absolute(`/${locale}/study/${m.id}`), educationalLevel: "Undergraduate", learningResourceType: "Study module", isAccessibleForFree: true })) }]} />

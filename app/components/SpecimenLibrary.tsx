@@ -2,18 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, Search, Sparkles, X } from "lucide-react";
-import type { Organ, System } from "../i18n/merge";
+import type { Organ, Region, System } from "../i18n/merge";
 import { format, type UiDictionary } from "../i18n/types";
-import type { OrganId, SystemId } from "../lib/anatomy-data";
+import type { OrganId, RegionId, SystemId } from "../lib/anatomy-data";
 import type { Progress } from "../lib/store";
 import { organMastery } from "../lib/store";
-import { OrganArt } from "./primitives";
+import { OrganArt, Segmented } from "./primitives";
 
 export function SpecimenLibrary({
   t,
   locale,
   organs,
   systems,
+  regions,
   progress,
   activeId,
   open,
@@ -25,6 +26,7 @@ export function SpecimenLibrary({
   locale: string;
   organs: Organ[];
   systems: System[];
+  regions: Region[];
   progress: Progress;
   activeId: OrganId;
   open: boolean;
@@ -33,20 +35,23 @@ export function SpecimenLibrary({
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [groupBy, setGroupBy] = useState<"system" | "region">("system");
   const [system, setSystem] = useState<SystemId | "all">("all");
+  const [region, setRegion] = useState<RegionId | "all">("all");
   const [savedOnly, setSavedOnly] = useState(false);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(locale);
     return organs.filter((organ) => {
-      if (system !== "all" && organ.systemId !== system) return false;
+      if (groupBy === "system" && system !== "all" && organ.systemId !== system) return false;
+      if (groupBy === "region" && region !== "all" && organ.regionId !== region) return false;
       if (savedOnly && !progress.bookmarks.includes(organ.id)) return false;
       if (!needle) return true;
-      return `${organ.name} ${organ.system} ${organ.scientificName} ${organ.hotspots.map((h) => h.label).join(" ")}`
+      return `${organ.name} ${organ.system} ${organ.regionName} ${organ.scientificName} ${organ.hotspots.map((h) => h.label).join(" ")}`
         .toLocaleLowerCase(locale)
         .includes(needle);
     });
-  }, [organs, query, system, savedOnly, progress.bookmarks, locale]);
+  }, [organs, query, groupBy, system, region, savedOnly, progress.bookmarks, locale]);
 
   return (
     <aside className={`organ-library ${open ? "open" : ""}`} aria-label={t.library.title}>
@@ -81,21 +86,54 @@ export function SpecimenLibrary({
         )}
       </label>
 
+      <div className="taxonomy-switch">
+        <Segmented
+          label={t.library.filterLabel}
+          value={groupBy}
+          onChange={setGroupBy}
+          options={[
+            { value: "system", label: t.library.groupBySystem },
+            { value: "region", label: t.library.groupByRegion },
+          ]}
+        />
+      </div>
+
       <div className="system-chips" role="group" aria-label={t.library.filterLabel}>
-        <button type="button" className={system === "all" ? "active" : ""} onClick={() => setSystem("all")}>
-          {t.library.filterAll}
-        </button>
-        {systems.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className={system === entry.id ? "active" : ""}
-            style={{ "--chip-accent": entry.accent } as React.CSSProperties}
-            onClick={() => setSystem(entry.id)}
-          >
-            {entry.name}
-          </button>
-        ))}
+        {groupBy === "system" ? (
+          <>
+            <button type="button" className={system === "all" ? "active" : ""} onClick={() => setSystem("all")}>
+              {t.library.filterAll}
+            </button>
+            {systems.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className={system === entry.id ? "active" : ""}
+                style={{ "--chip-accent": entry.accent } as React.CSSProperties}
+                onClick={() => setSystem(entry.id)}
+              >
+                {entry.name}
+              </button>
+            ))}
+          </>
+        ) : (
+          <>
+            <button type="button" className={region === "all" ? "active" : ""} onClick={() => setRegion("all")}>
+              {t.library.filterAllRegions}
+            </button>
+            {regions.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className={region === entry.id ? "active" : ""}
+                style={{ "--chip-accent": entry.accent } as React.CSSProperties}
+                onClick={() => setRegion(entry.id)}
+              >
+                {entry.name}
+              </button>
+            ))}
+          </>
+        )}
       </div>
 
       <div className="organ-list">
@@ -117,7 +155,7 @@ export function SpecimenLibrary({
               </span>
               <span className="organ-item-text">
                 <b>{item.name}</b>
-                <small>{item.system}</small>
+                <small>{groupBy === "region" ? `${item.regionName} · ${item.system}` : item.system}</small>
                 <i className="organ-progress" aria-hidden>
                   <i style={{ inlineSize: `${mastery}%` }} />
                 </i>

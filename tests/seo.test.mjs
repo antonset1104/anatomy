@@ -20,7 +20,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { localeCodes, locales } from "../app/i18n/config.ts";
-import { organIds, systemIds } from "../app/lib/anatomy-data.ts";
+import { organIds, regionIds, systemIds } from "../app/lib/anatomy-data.ts";
 import { studyLanguages, studyModuleIds } from "../app/lib/medical-study.ts";
 
 const ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://anatomy.vijeron.com";
@@ -73,6 +73,8 @@ const CONTENT_PATHS = [
   "/en/organ/heart",
   "/en/systems",
   "/en/systems/cardiovascular",
+  "/en/regions",
+  "/en/regions/head-neck",
   "/en/glossary",
   "/en/lessons",
   "/en/about",
@@ -180,6 +182,9 @@ test("the studio page carries the site graph and a crawlable index", async () =>
   for (const system of systemIds) {
     assert.ok(markup.includes(`/en/systems/${system}`), `the home page does not link to ${system}`);
   }
+  for (const region of regionIds) {
+    assert.ok(markup.includes(`/en/regions/${region}`), `the home page does not link to ${region}`);
+  }
   assert.ok(markup.includes("/en/glossary"));
   assert.ok(markup.includes("/en/privacy"));
 });
@@ -189,6 +194,11 @@ test("system and collection pages declare their members", async () => {
   const systemPage = system.find((graph) => graph["@type"] === "MedicalWebPage");
   assert.equal(systemPage.about["@type"], "AnatomicalSystem");
   assert.ok(systemPage.about.comprisedOf.length > 0);
+
+  const region = jsonLd(await html("/en/regions/head-neck"));
+  const regionPage = region.find((graph) => graph["@type"] === "MedicalWebPage");
+  assert.equal(regionPage.about["@type"], "AnatomicalStructure");
+  assert.ok(regionPage.about.subStructure.length > 0);
 
   const glossary = jsonLd(await html("/en/glossary"));
   const collection = glossary.find((graph) => graph["@type"] === "CollectionPage");
@@ -211,7 +221,7 @@ test("the sitemap lists only indexable translations with matching alternates", a
   assert.ok(body, "sitemap.xml should exist in an indexable build");
 
   const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  const translatedPerLocale = 7 + systemIds.length;
+  const translatedPerLocale = 8 + systemIds.length + regionIds.length;
   const allLocalePages = organIds.length;
   const studyPages = studyLanguages.length * (1 + studyModuleIds.length);
   assert.equal(locs.length, translatedPerLocale * 2 + allLocalePages * localeCodes.length + studyPages);
@@ -235,9 +245,11 @@ test("the sitemap lists only indexable translations with matching alternates", a
   assert.ok(!locs.includes(`${ORIGIN}/ja/study`), "language availability pages should not be indexed");
 });
 
-test("rendered pages have no legacy AdSense or Funding Choices loader", async () => {
+test("rendered pages include global AdSense & Analytics tags without Funding Choices", async () => {
   const markup = await html("/en/organ/heart");
-  assert.doesNotMatch(markup, /fundingchoicesmessages\.google\.com|googlefcPresent|adsbygoogle\.js|google-adsense-account/);
+  assert.match(markup, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-6180580801533680/);
+  assert.match(markup, /googletagmanager\.com\/gtag\/js\?id=G-79X7K7H4MJ/);
+  assert.doesNotMatch(markup, /fundingchoicesmessages\.google\.com|googlefcPresent/);
 });
 
 test("translated pages localise their own metadata", async () => {
@@ -279,9 +291,10 @@ test("every organ and system page renders in every locale", async () => {
   }
 });
 
-test("unknown organs and systems 404 rather than rendering an empty page", async () => {
-  assert.equal((await fetchPath("/en/organ/spleen")).status, 404);
-  assert.equal((await fetchPath("/en/systems/lymphatic")).status, 404);
+test("unknown organs, systems, and regions 404 rather than rendering an empty page", async () => {
+  assert.equal((await fetchPath("/en/organ/appendix")).status, 404);
+  assert.equal((await fetchPath("/en/systems/imaginary")).status, 404);
+  assert.equal((await fetchPath("/en/regions/nowhere")).status, 404);
 });
 
 // ------------------------------------------------------- static export shape
@@ -314,7 +327,7 @@ test("the Worker redirects the bare domain to the default locale", async () => {
 test("every locale, organ, and system page exists as a static HTML file", async () => {
   for (const locale of localeCodes) {
     await readFile(new URL(`${locale}.html`, CLIENT_DIR), "utf8");
-    for (const page of ["about", "glossary", "lessons", "privacy", "systems"]) {
+    for (const page of ["about", "glossary", "lessons", "privacy", "regions", "systems"]) {
       await readFile(new URL(`${locale}/${page}.html`, CLIENT_DIR), "utf8");
     }
     for (const organ of organIds) {
@@ -322,6 +335,9 @@ test("every locale, organ, and system page exists as a static HTML file", async 
     }
     for (const system of systemIds) {
       await readFile(new URL(`${locale}/systems/${system}.html`, CLIENT_DIR), "utf8");
+    }
+    for (const region of regionIds) {
+      await readFile(new URL(`${locale}/regions/${region}.html`, CLIENT_DIR), "utf8");
     }
   }
 });

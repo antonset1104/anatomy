@@ -11,19 +11,19 @@ import { CommandPalette, type CommandAction } from "./CommandPalette";
 import { LessonPlayer } from "./LessonPlayer";
 import { QuizLauncher, QuizSession, type QuizConfig } from "./QuizSession";
 import { CompareView } from "./CompareView";
-import { GlossarySheet, LessonsSheet, ProgressSheet, SettingsSheet, ShareSheet, SystemsSheet } from "./Overlays";
+import { GlossarySheet, LessonsSheet, ProgressSheet, RegionsSheet, SettingsSheet, ShareSheet, SystemsSheet } from "./Overlays";
 import { ToastStack, useToasts } from "./Toasts";
 import { Measure, OrganArt } from "./primitives";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
-import { buildGlossary, buildOrgans, buildSystems, indexOrgans, type Hotspot, type Organ } from "../i18n/merge";
+import { buildGlossary, buildOrgans, buildRegions, buildSystems, indexOrgans, type Hotspot, type Organ } from "../i18n/merge";
 import { format, type Dictionary } from "../i18n/types";
 import { actions, hydrate, masteryPercent, newAchievements, subscribeToStore, useStore, type Prefs } from "../lib/store";
 import { buildGrandTour, buildLessons, type Lesson } from "../lib/lessons";
 import { readDeepLink, shareUrl, writeDeepLink, type ViewName } from "../lib/url-state";
 import { trackLearningEvent } from "../lib/learning-analytics";
 
-type Sheet = "systems" | "glossary" | "lessons" | "progress" | "settings" | "share" | "quiz" | null;
+type Sheet = "systems" | "regions" | "glossary" | "lessons" | "progress" | "settings" | "share" | "quiz" | null;
 
 /**
  * The OS colour-scheme query, read as an external store. Cached because
@@ -58,6 +58,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const organs = useMemo(() => buildOrgans(dictionary.organs, t), [dictionary.organs, t]);
   const organById = useMemo(() => indexOrgans(organs), [organs]);
   const systems = useMemo(() => buildSystems(t), [t]);
+  const regions = useMemo(() => buildRegions(t), [t]);
   const glossary = useMemo(() => buildGlossary(organs), [organs]);
   const lessons = useMemo(
     () => [buildGrandTour(organs, t.lessons.tourTitle, t.lessons.tourBody), ...buildLessons(organs)],
@@ -257,6 +258,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const paletteActions = useMemo<CommandAction[]>(
     () => [
       { id: "systems", label: t.systems.open, run: () => setSheet("systems") },
+      { id: "regions", label: t.regions.open, run: () => setSheet("regions") },
       { id: "glossary", label: t.glossary.title, run: () => setSheet("glossary") },
       { id: "lessons", label: t.lessons.title, run: () => setSheet("lessons") },
       { id: "progress", label: t.progress.title, run: () => setSheet("progress") },
@@ -304,6 +306,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
             locale={locale.code}
             organs={organs}
             systems={systems}
+            regions={regions}
             progress={progress}
             activeId={organId}
             open={mobileLibrary}
@@ -527,10 +530,12 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           locale={locale.code}
           organs={organs}
           systems={systems}
+          regions={regions}
           actions={paletteActions}
           onOpenOrgan={selectOrgan}
           onOpenStructure={openStructure}
           onOpenSystem={(system) => selectOrgan(system.organs[0])}
+          onOpenRegion={(region) => selectOrgan(region.organs[0])}
           onStartLesson={(id) => startLesson(lessons.find((item) => item.organId === id) ?? lessons[0])}
           onClose={() => setPaletteOpen(false)}
         />
@@ -540,6 +545,19 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
         <SystemsSheet
           t={t}
           systems={systems}
+          organs={organs}
+          onOpenOrgan={(id) => {
+            selectOrgan(id);
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+
+      {sheet === "regions" && (
+        <RegionsSheet
+          t={t}
+          regions={regions}
           organs={organs}
           onOpenOrgan={(id) => {
             selectOrgan(id);

@@ -8,13 +8,14 @@ import { access } from "node:fs/promises";
 import test from "node:test";
 import {
   organStructures,
+  regionStructures,
   systemStructures,
   totalStructures,
   structureById,
 } from "../app/lib/anatomy-data.ts";
 import { organs as enOrgans } from "../app/i18n/organs/en.ts";
 import { ui as enUi } from "../app/i18n/ui/en.ts";
-import { buildGlossary, buildOrgans, buildSystems } from "../app/i18n/merge.ts";
+import { buildGlossary, buildOrgans, buildRegions, buildSystems } from "../app/i18n/merge.ts";
 import { buildGrandTour, buildLesson } from "../app/lib/lessons.ts";
 import { buildQuestions } from "../app/lib/quiz.ts";
 import { deepMerge } from "../app/i18n/deep-merge.ts";
@@ -69,11 +70,16 @@ test("metrics are drawable and their bands sit inside the scale", () => {
 test("the taxonomy is closed in both directions", () => {
   const claimed = systemStructures.flatMap((system) => system.organs);
   assert.deepEqual([...new Set(claimed)].sort(), [...claimed].sort(), "an organ is listed in two systems");
+  const claimedRegions = regionStructures.flatMap((region) => region.organs);
+  assert.deepEqual([...new Set(claimedRegions)].sort(), [...claimedRegions].sort(), "an organ is listed in two regions");
 
   for (const organ of organStructures) {
     const system = systemStructures.find((entry) => entry.id === organ.system);
     assert.ok(system, `${organ.id} points at an unknown system`);
     assert.ok(system.organs.includes(organ.id), `${organ.system} does not list ${organ.id}`);
+    const region = regionStructures.find((entry) => entry.id === organ.region);
+    assert.ok(region, `${organ.id} points at an unknown region`);
+    assert.ok(region.organs.includes(organ.id), `${organ.region} does not list ${organ.id}`);
     for (const related of organ.related) {
       assert.ok(structureById[related], `${organ.id} relates to an unknown specimen ${related}`);
       assert.notEqual(related, organ.id, `${organ.id} relates to itself`);
@@ -99,6 +105,7 @@ test("English carries a label and a role for every structure and metric", () => 
       assert.ok(enUi.metrics[`${organ.id}.${metric.id}`], `en is missing metrics.${organ.id}.${metric.id}`);
     }
     assert.ok(enUi.systemNames[organ.system], `en is missing systemNames.${organ.system}`);
+    assert.ok(enUi.regionNames[organ.region], `en is missing regionNames.${organ.region}`);
   }
 });
 
@@ -122,6 +129,7 @@ test("the merge layer falls back to English rather than rendering blanks", () =>
   }
 
   assert.equal(buildSystems(enUi).length, systemStructures.length);
+  assert.equal(buildRegions(enUi).length, regionStructures.length);
   assert.equal(buildGlossary(organs).length, totalStructures);
 });
 

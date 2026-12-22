@@ -28,12 +28,12 @@ export type UiDictionary = {
   meta: { title: string; description: string; ogTitle: string; ogDescription: string; imageAlt: string };
   brand: { tagline: string; home: string; skip: string };
   nav: {
-    explore: string; systems: string; lessons: string; library: string; notes: string;
+    explore: string; systems: string; regions: string; lessons: string; library: string; notes: string;
     quiz: string; progress: string; glossary: string;
   };
   search: {
     placeholder: string; noResults: string; organs: string; structures: string;
-    systems: string; lessons: string; actions: string; clear: string;
+    systems: string; regions: string; lessons: string; actions: string; clear: string;
   };
   command: { open: string; placeholder: string; hint: string; navigate: string; select: string; close: string };
   theme: { label: string; light: string; dark: string; system: string };
@@ -42,7 +42,8 @@ export type UiDictionary = {
   library: {
     title: string; open: string; close: string; saved: string; viewAll: string;
     quoteLine1: string; quoteLine2: string; quoteSign: string;
-    filterAll: string; filterLabel: string; count: string; bookmarkedOnly: string; emptyFilter: string;
+    filterAll: string; filterAllRegions: string; filterLabel: string;
+    groupBySystem: string; groupByRegion: string; count: string; bookmarkedOnly: string; emptyFilter: string;
   };
   difficulty: { label: string; foundation: string; intermediate: string; advanced: string };
   tools: {
@@ -64,11 +65,12 @@ export type UiDictionary = {
     kicker: string; keyFacts: string; size: string; weight: string; daily: string;
     location: string; bloodSupply: string; function: string; medical: string;
     didYouKnow: string; viewLesson: string; animate: string; quiz: string; compare: string;
-    related: string; system: string; mastery: string; startLesson: string;
+    related: string; system: string; region: string; mastery: string; startLesson: string;
   };
   structures: {
     title: string; count: string; layerAll: string; focus: string;
-    surface: string; chamber: string; vessel: string; duct: string; nerve: string; deep: string;
+    surface: string; bone: string; cartilage: string; muscle: string; ligament: string;
+    chamber: string; vessel: string; duct: string; nerve: string; deep: string;
     learned: string; markLearned: string;
   };
   physiology: { title: string; subtitle: string; healthyRange: string; value: string; noData: string };
@@ -108,6 +110,9 @@ export type UiDictionary = {
   systems: { title: string; subtitle: string; organCount: string; open: string; explore: string };
   /** Keyed by SystemId — the taxonomy itself lives in `anatomy-data.ts`. */
   systemNames: Record<string, { name: string; role: string }>;
+  regions: { title: string; subtitle: string; organCount: string; open: string; explore: string };
+  /** Keyed by RegionId — the regional taxonomy itself lives in `anatomy-data.ts`. */
+  regionNames: Record<string, { name: string; role: string }>;
   glossary: { title: string; subtitle: string; placeholder: string; term: string; latin: string; empty: string; copy: string };
   share: { label: string; copy: string; copied: string; native: string; title: string; body: string };
   settings: {
@@ -136,13 +141,14 @@ export type UiDictionary = {
   };
   article: {
     intro: string; anatomy: string; structures: string; physiology: string;
-    clinical: string; related: string; inSystem: string; latinTerm: string;
+    clinical: string; related: string; inSystem: string; inRegion: string; latinTerm: string;
     structureCount: string; viewStructure: string; keyFacts: string;
     quickAnswer: string; sources: string; reviewed: string;
   };
   pages: {
     organsTitle: string; organsDescription: string;
     systemsTitle: string; systemsDescription: string;
+    regionsTitle: string; regionsDescription: string;
     glossaryTitle: string; glossaryDescription: string;
     lessonsTitle: string; lessonsDescription: string;
     aboutTitle: string; aboutDescription: string;
@@ -168,6 +174,7 @@ export type UiDictionary = {
   seo: {
     organTitle: string; organDescription: string;
     systemTitle: string; systemDescription: string;
+    regionTitle: string; regionDescription: string;
   };
   ads: { label: string };
   common: { close: string; back: string; next: string; done: string; cancel: string; of: string; new: string };

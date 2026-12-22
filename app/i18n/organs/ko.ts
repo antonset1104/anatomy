@@ -207,4 +207,59 @@ export const organs: OrganContentPatch = {
       follicle: { label: "털집", detail: "털 하나하나를 붙잡음" },
     },
   },
+  skull: {
+    name: "머리뼈(두개골)",
+    system: "골격계",
+    description: "뇌를 감싸 보호하고 얼굴 형태와 감각 기관의 공간을 이루는 22개 뼈의 견고한 구조입니다.",
+  },
+  spine: {
+    name: "척주(척추)",
+    system: "골격계",
+    description: "33개의 척추뼈와 추간판으로 이루어져 몸통을 지지하고 척수를 보호하는 유연한 중심 기둥입니다.",
+  },
+  ribcage: {
+    name: "가슴우리(흉곽)",
+    system: "골격계",
+    description: "갈비뼈와 복장뼈, 갈비연골이 어우러져 심장과 폐를 보호하고 호흡에 맞춰 확장됩니다.",
+  },
+  pelvis: {
+    name: "골반",
+    system: "골격계",
+    description: "상체의 하중을 다리로 전달하고 골반 내 장기를 받쳐 보호하는 튼튼한 고리형 뼈 구조입니다.",
+  },
+  knee: {
+    name: "무릎관절",
+    system: "관절계",
+    description: "넙다리뼈·정강뼈·무릎뼈가 반달연골과 십자인대와 함께 작용하는 인체 최대의 윤활관절입니다.",
+  },
+  biceps: {
+    name: "위팔두갈래근",
+    system: "근육계",
+    description: "위팔 앞쪽의 두 갈래 근육으로 아래팔을 뒤침시키고 팔꿈치 관절을 굽힙니다.",
+  },
+  ear: {
+    name: "귀",
+    system: "감각계",
+    description: "공기 진동을 청각 신경 신호로 바꾸고 머리 움직임을 감지해 평형을 유지하는 정밀 감각 기관입니다.",
+  },
+  stomach: {
+    name: "위",
+    system: "소화계",
+    description: "음식을 위산 및 소화 효소와 섞어 잘게 분해한 뒤 샘창자로 천천히 보내는 J자형 근육 주머니입니다.",
+  },
+  spleen: {
+    name: "지라(비장)",
+    system: "림프·면역계",
+    description: "노후 적혈구를 걸러내고 신속한 면역 반응을 조율하는 인체 최대의 2차 림프 기관입니다.",
+  },
+  thyroid: {
+    name: "갑상샘",
+    system: "내분비계",
+    description: "목 앞쪽 기관을 감싸는 나비 모양의 샘으로 갑상샘 호르몬을 분비해 전신 대사 속도를 조절합니다.",
+  },
+  uterus: {
+    name: "자궁과 난소",
+    system: "생식계",
+    description: "자궁관 및 난소와 함께 배란과 착상, 임신 과정을 지원하는 두꺼운 근육질 골반 장기입니다.",
+  },
 };
