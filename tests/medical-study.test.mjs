@@ -43,8 +43,7 @@ test("exported study pages advertise only available translations and support pag
   }
   for (const locale of localeCodes) {
     const html = await readFile(new URL(`${locale}/contact.html`, root), "utf8");
-    assert.doesNotMatch(html, /vijeron-ads\.js/);
-    assert.match(html, /ca-pub-6180580801533680/);
+    assert.doesNotMatch(html, /adsbygoogle\.js|vijeron-ads\.js/);
     assert.match(html, /mailto:anton@vijeron\.com/);
   }
 });

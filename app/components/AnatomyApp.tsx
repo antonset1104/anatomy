@@ -16,7 +16,7 @@ import { ToastStack, useToasts } from "./Toasts";
 import { Measure, OrganArt } from "./primitives";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
-import { buildGlossary, buildOrgans, buildRegions, buildSystems, indexOrgans, type Hotspot, type Organ } from "../i18n/merge";
+import { buildGlossary, buildOrgans, buildRegions, buildSystems, indexOrgans, type Hotspot } from "../i18n/merge";
 import { format, type Dictionary } from "../i18n/types";
 import { actions, hydrate, masteryPercent, newAchievements, subscribeToStore, useStore, type Prefs } from "../lib/store";
 import { buildGrandTour, buildLessons, type Lesson } from "../lib/lessons";
@@ -70,6 +70,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const { toasts, push } = useToasts();
 
   const [organId, setOrganId] = useState<OrganId>("heart");
+  const [deepLinkRestored, setDeepLinkRestored] = useState(false);
   const [compareId, setCompareId] = useState<OrganId>("brain");
   const [autoRotate, setAutoRotate] = useState(true);
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -117,8 +118,8 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   // in a microtask rather than inline: the server rendered the default
   // specimen, so moving during commit would fight hydration.
   useEffect(() => {
+    const link = readDeepLink(window.location.search);
     queueMicrotask(() => {
-      const link = readDeepLink(window.location.search);
       if (link.organ) setOrganId(link.organ);
       if (link.view) setLastView(link.view);
       // Consumed by `onOrganReady` once that specimen's model actually
@@ -126,6 +127,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
       if (link.organ && link.hotspot) {
         pendingFocusRef.current = { organId: link.organ, hotspotId: link.hotspot };
       }
+      setDeepLinkRestored(true);
     });
   }, []);
 
@@ -134,8 +136,10 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   }, [organId, hydrated]);
 
   useEffect(() => {
-    writeDeepLink({ organ: organId, hotspot: selectedHotspot?.id ?? null, view: lastView });
-  }, [organId, selectedHotspot, lastView]);
+    if (!deepLinkRestored) return;
+    const pending = pendingFocusRef.current;
+    writeDeepLink({ organ: organId, hotspot: selectedHotspot?.id ?? (pending?.organId === organId ? pending.hotspotId : null), view: lastView });
+  }, [deepLinkRestored, organId, selectedHotspot, lastView]);
 
   // Theme, text size, and the motion preference are document-level, so they are
   // applied to the root rather than threaded through every component.
