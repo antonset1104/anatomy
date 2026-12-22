@@ -22,6 +22,7 @@ import { actions, hydrate, masteryPercent, newAchievements, subscribeToStore, us
 import { buildGrandTour, buildLessons, type Lesson } from "../lib/lessons";
 import { readDeepLink, shareUrl, writeDeepLink, type ViewName } from "../lib/url-state";
 import { trackLearningEvent } from "../lib/learning-analytics";
+import { canPrefetchModel, type ModelConnectionHint } from "../lib/model-prefetch";
 
 type Sheet = "systems" | "regions" | "glossary" | "lessons" | "progress" | "settings" | "share" | "quiz" | null;
 
@@ -187,11 +188,12 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
     [organById],
   );
 
-  // Warms the model in the HTTP cache while the pointer is still travelling,
-  // so the switch usually renders without a visible loading pass.
+  // At most two speculative GLBs per mounted explorer. Never consume a slow
+  // connection or data-saver allowance for a model the learner has not chosen.
   const prefetchOrgan = useCallback(
     (id: OrganId) => {
-      if (id === organId || prefetched.current.has(id)) return;
+      const connection = (navigator as Navigator & { connection?: ModelConnectionHint }).connection;
+      if (!canPrefetchModel(connection, prefetched.current.size, id === organId, prefetched.current.has(id))) return;
       prefetched.current.add(id);
       void fetch(organById[id].model, { priority: "low" } as RequestInit).catch(() => {});
     },

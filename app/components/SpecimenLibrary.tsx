@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isDeliberateMouseHover, MODEL_PREFETCH_DWELL_MS } from "../lib/model-prefetch";
 import { Bookmark, BookmarkCheck, Search, Sparkles, X } from "lucide-react";
 import type { Organ, Region, System } from "../i18n/merge";
 import { format, type UiDictionary } from "../i18n/types";
@@ -39,6 +40,19 @@ export function SpecimenLibrary({
   const [system, setSystem] = useState<SystemId | "all">("all");
   const [region, setRegion] = useState<RegionId | "all">("all");
   const [savedOnly, setSavedOnly] = useState(false);
+
+  // A fast sweep over the library, a touch gesture, and keyboard focus are
+  // not intent to download a multi-megabyte model. Selection remains immediate.
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearHover = () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  useEffect(() => () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }, [open, query, groupBy, system, region, savedOnly, onPrefetch]);
+
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(locale);
@@ -145,9 +159,17 @@ export function SpecimenLibrary({
               type="button"
               key={item.id}
               className={`organ-item ${activeId === item.id ? "active" : ""}`}
-              onClick={() => onSelect(item.id)}
-              onPointerEnter={() => onPrefetch(item.id)}
-              onFocus={() => onPrefetch(item.id)}
+              onClick={() => { clearHover(); onSelect(item.id); }}
+              onPointerEnter={(event) => {
+                clearHover();
+                if (!isDeliberateMouseHover(event.pointerType)) return;
+                hoverTimer.current = setTimeout(() => {
+                  hoverTimer.current = null;
+                  onPrefetch(item.id);
+                }, MODEL_PREFETCH_DWELL_MS);
+              }}
+              onPointerLeave={clearHover}
+              onPointerCancel={clearHover}
               style={{ "--item-accent": item.accent } as React.CSSProperties}
             >
               <span className="organ-glyph">
