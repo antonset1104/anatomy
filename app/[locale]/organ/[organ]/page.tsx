@@ -16,6 +16,7 @@ import { Breadcrumbs, ReviewedNote, SiteFooter, SiteHeader, StudioCta } from "..
 import { StructuredData } from "../../../components/StructuredData";
 import { MetricBar } from "../../../components/primitives";
 import { HeartStudyGuide } from "../../../components/HeartStudyGuide";
+import { IndonesianOrganStudyGuide } from "../../../components/IndonesianOrganStudyGuide";
 
 type Params = { locale: string; organ: string };
 
@@ -198,6 +199,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
           </section>
 
           {organ.id === "heart" && (locale === "id" || locale === "en") && <HeartStudyGuide locale={locale} />}
+          {locale === "id" && (organ.id === "brain" || organ.id === "lungs") && <IndonesianOrganStudyGuide organ={organ.id} />}
 
           <section aria-labelledby="key-facts">
             <h2 id="key-facts">{t.article.keyFacts}</h2>
