@@ -22,7 +22,7 @@ test("Indonesian organ guides contain educational sections, model references and
 });
 
 test("new guides are restricted to intended Indonesian organ pages", async () => {
-  for (const locale of ["en", "zh", "pt", "fr"]) {
+  for (const locale of ["en", "zh", "pt", "fr", "es"]) {
     for (const organ of ["brain", "lungs"]) {
       assert.doesNotMatch(await page(locale, organ), /id="(?:brain|lungs)-study-guide"/);
     }
