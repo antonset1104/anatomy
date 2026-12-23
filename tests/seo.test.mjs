@@ -95,7 +95,7 @@ test("only translated indexable pages advertise language alternates", async () =
     const markup = await html(path);
     const expectedLocales = path.startsWith("/en/organ/")
       ? locales
-      : locales.filter(locale => ["en", "id", "zh", "pt", "fr", "es"].includes(locale.code));
+      : locales.filter(locale => ["en", "id", "zh", "pt", "fr", "es", "ar"].includes(locale.code));
     for (const locale of expectedLocales) {
       const expected = `${ORIGIN}${path.replace("/en", `/${locale.code}`)}`;
       assert.ok(
@@ -104,7 +104,7 @@ test("only translated indexable pages advertise language alternates", async () =
         `${path} is missing an alternate for ${locale.hreflang}`,
       );
     }
-    if (expectedLocales.length === 6) assert.doesNotMatch(markup.split("</head>")[0], /<link[^>]+hrefLang="ja"|<link[^>]+hreflang="ja"/);
+    if (expectedLocales.length === 7) assert.doesNotMatch(markup.split("</head>")[0], /<link[^>]+hrefLang="ja"|<link[^>]+hreflang="ja"/);
     assert.match(markup, /hrefLang="x-default"|hreflang="x-default"/, `${path} is missing x-default`);
   }
 });
@@ -224,9 +224,9 @@ test("the sitemap lists only indexable translations with matching alternates", a
   const locs = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const translatedPerLocale = 8 + systemIds.length + regionIds.length;
   const allLocalePages = organIds.length - partialTranslationOrgans.size;
-  const partialPages = partialTranslationOrgans.size * 6;
+  const partialPages = partialTranslationOrgans.size * 7;
   const studyPages = studyLanguages.length * (1 + studyModuleIds.length);
-  assert.equal(locs.length, translatedPerLocale * 6 + allLocalePages * localeCodes.length + partialPages + studyPages);
+  assert.equal(locs.length, translatedPerLocale * 7 + allLocalePages * localeCodes.length + partialPages + studyPages);
   assert.equal(new Set(locs).size, locs.length, "the sitemap repeats a URL");
 
   for (const organ of organIds) {
@@ -236,14 +236,14 @@ test("the sitemap lists only indexable translations with matching alternates", a
   assert.ok(locs.includes(`${ORIGIN}/en`));
   assert.ok(locs.includes(`${ORIGIN}/en/privacy`));
   assert.ok(!locs.includes(`${ORIGIN}/ja/privacy`));
-  for (const organ of partialTranslationOrgans) for (const locale of localeCodes.filter(code => !["id","en","zh","pt","fr","es"].includes(code))) assert.ok(!locs.includes(`${ORIGIN}/${locale}/organ/${organ}`));
+  for (const organ of partialTranslationOrgans) for (const locale of localeCodes.filter(code => !["id","en","zh","pt","fr","es","ar"].includes(code))) assert.ok(!locs.includes(`${ORIGIN}/${locale}/organ/${organ}`));
   assert.ok(!locs.includes(`${ORIGIN}/ja/systems`));
 
   // Alternates are what stop twelve languages reading as twelve duplicates.
   assert.match(body, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
   assert.match(body, /hreflang="x-default"/);
   const alternates = [...body.matchAll(/<xhtml:link /g)];
-  assert.equal(alternates.length, translatedPerLocale * 6 * 7 + allLocalePages * localeCodes.length * (localeCodes.length + 1) + partialPages * 7 + studyPages * (studyLanguages.length + 1));
+  assert.equal(alternates.length, translatedPerLocale * 7 * 8 + allLocalePages * localeCodes.length * (localeCodes.length + 1) + partialPages * 8 + studyPages * (studyLanguages.length + 1));
   assert.ok(!locs.some(url => url.endsWith('/donate')), "donation pages should not be indexed");
   assert.ok(!locs.includes(`${ORIGIN}/ja/study`), "language availability pages should not be indexed");
 });
@@ -520,4 +520,33 @@ test("Spanish studio and reference pages are genuinely indexable; study remains 
   assert.ok(!map.includes("<loc>" + ORIGIN + "/es/study</loc>"));
   const zhHome = await readFile(new URL("zh.html", CLIENT_DIR), "utf8");
   assert.ok(zhHome.includes(ORIGIN + "/es"));
+});
+
+test("Arabic studio and reference pages are genuinely indexable; study remains deferred", async () => {
+  const expected = ["", "/systems", "/regions", "/glossary", "/lessons", "/about", "/privacy", "/contact",
+      ...organIds.map(id => "/organ/" + id), ...systemIds.map(id => "/systems/" + id), ...regionIds.map(id => "/regions/" + id)];
+  for (const path of expected) {
+    const markup = await readFile(new URL("ar" + path + ".html", CLIENT_DIR), "utf8");
+    const head = markup.split("</head>")[0];
+    assert.equal(head.match(/<link rel="canonical" href="([^"]+)"/)?.[1], ORIGIN + "/ar" + path);
+    assert.doesNotMatch(head.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "", /noindex/);
+    assert.match(head, /hreflang="ar"|hrefLang="ar"/i);
+    assert.match(markup, /<html[^>]*lang="ar-EG"/);
+    assert.match(markup, /<html[^>]*dir="rtl"/);
+    assert.ok(head.match(/<title>(.*?)<\/title>/)?.[1]);
+    assert.ok(head.match(/<meta name="description" content="([^"]+)"/)?.[1]);
+  }
+  const arHome = await readFile(new URL("ar.html", CLIENT_DIR), "utf8");
+  for (const name of ["الجمجمة","العمود الفقري","مفصل الركبة","الغدة الدرقية","الرحم والمبيضان"]) assert.ok(arHome.includes(name), name);
+  const study = await readFile(new URL("ar/study.html", CLIENT_DIR), "utf8");
+  assert.match(study.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? "", /noindex/);
+  for (const id of organIds) {
+    const page = jsonLd(await readFile(new URL("ar/organ/" + id + ".html", CLIENT_DIR), "utf8")).find(graph => graph["@type"] === "MedicalWebPage");
+    assert.equal(page.lastReviewed, undefined, "Do not claim independent clinical review of the Arabic translation");
+  }
+  const map = await readStaticFile("sitemap.xml");
+  for (const path of expected) assert.ok(map.includes("<loc>" + ORIGIN + "/ar" + path + "</loc>"));
+  assert.ok(!map.includes("<loc>" + ORIGIN + "/ar/study</loc>"));
+  const zhHome = await readFile(new URL("zh.html", CLIENT_DIR), "utf8");
+  assert.ok(zhHome.includes(ORIGIN + "/ar"));
 });
