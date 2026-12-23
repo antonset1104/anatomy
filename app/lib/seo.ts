@@ -41,14 +41,19 @@ export function absolute(path: string) {
   return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-const fullyTranslatedLocales = new Set(["en", "id"]);
+const fullyTranslatedLocales = new Set(["en", "id", "zh"]);
+const studyOnlyLocales = new Set(["en", "id"]);
 // These specimens have full copy only in EN/ID; other editions use English fallback.
 export const partialTranslationOrgans = new Set(["skull", "spine", "ribcage", "pelvis", "knee", "biceps", "ear", "stomach", "spleen", "thyroid", "uterus"]);
 
 export function indexableLocalesFor(path: string): string[] {
-  const available = path.startsWith("/organ/") && !partialTranslationOrgans.has(path.slice("/organ/".length))
-    ? new Set(locales.map((entry) => entry.code))
-    : fullyTranslatedLocales;
+  // The separate medical-student modules are still available only in EN/ID.
+  // Mandarin has complete studio UI and organ copy, not a translated study curriculum.
+  const available = path === "/study" || path.startsWith("/study/") || path === "/donate"
+    ? studyOnlyLocales
+    : path.startsWith("/organ/") && !partialTranslationOrgans.has(path.slice("/organ/".length))
+      ? new Set(locales.map((entry) => entry.code))
+      : fullyTranslatedLocales;
   return locales.filter((entry) => available.has(entry.code)).map((entry) => entry.code);
 }
 

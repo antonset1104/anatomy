@@ -147,7 +147,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
               description: hotspot.detail,
             })),
             image: organ.illustrated ? `/anatomy/${organ.id}/organ.webp` : "/og.jpg",
-            reviewed: partialTranslationOrgans.has(organ.id) ? undefined : REVIEWED_DATE,
+            reviewed: locale === "zh" || partialTranslationOrgans.has(organ.id) ? undefined : REVIEWED_DATE,
           }),
         ]}
       />
@@ -293,7 +293,7 @@ export default async function OrganPage({ params }: { params: Promise<Params> })
             </section>
           )}
 
-          {!partialTranslationOrgans.has(organ.id) && <ReviewedNote t={t} date={REVIEWED_DATE} />}
+          {locale !== "zh" && !partialTranslationOrgans.has(organ.id) && <ReviewedNote t={t} date={REVIEWED_DATE} />}
         </article>
       </main>
 
